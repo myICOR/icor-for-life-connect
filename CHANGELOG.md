@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 Releases before 0.15.0 are described by their release notes on GitHub.
 
+## [0.19.0] - 2026-11-28
+
+### Changed
+- The Workbench layout: Connect knows the twelve folders of ICOR for Life 3.0 (00 Daily Notes, 01 Inbox, 02 My Life, 03 Journal, 04 Notes, 05 Contacts, 06 Sources, 07 Planner, 08 Workbench, 09 AI, 10 Files, 11 Databases), each in its ICOR stage. 09 AI is the Refine stage. The older names (02/04 Inner World, 03/06 Outer World, 04/05 Assets, 05/07 Databases, 02/06 Planner) are still recognised in a vault that has not moved yet.
+- ICOR Journey reflections are written to `04 Notes/ICOR Journey Notes/`, or to the old Inner World folder in a vault that still has one.
+
 ## [0.18.4] - 2026-11-23
 
 ### Changed
