@@ -42,12 +42,12 @@ const OAUTH_SCOPE = 'mcp:read mcp:tools mcp:progress mcp:inner-circle';
 const VIEW_TYPE = 'myicor-dashboard';
 const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
 /* Where synced reflections land. The folder part is resolved at write time
- * from the Inner World folder the vault really has (see `reflectionsDir`:
- * `02 Inner World` in ICOR for Life 3.0, `04 Inner World` in a 2.x vault),
- * because this is a path the plugin CREATES: a literal that no longer matches
- * would not fail, it would quietly build a second Inner World beside the
- * real one. */
-const REFLECTIONS_FOLDER = 'inner';
+ * from the folders the vault really has (see `reflectionsDir`: `04 Notes` in
+ * the Workbench layout, else the Inner World of an older vault, `02 Inner
+ * World` or `04 Inner World`), because this is a path the plugin CREATES: a
+ * literal that no longer matches would not fail, it would quietly build a
+ * second folder beside the real one. */
+const REFLECTIONS_FOLDER = 'notes';
 const REFLECTIONS_SUBDIR = 'ICOR Journey Notes';
 
 /* The myICOR infinity mark (the same drawing as the INKLINE brand mark). */
@@ -257,7 +257,7 @@ const STAGES = [
   { key: 'input', label: 'Input' },
   { key: 'control', label: 'Control' },
   { key: 'output', label: 'Output' },
-  { key: 'refine', label: 'Refine', about: 'No folder. The AI and the plugins (AI Chat, Connect, Focus) refine from outside, the way any tool would, and so does your weekly review.' },
+  { key: 'refine', label: 'Refine', about: 'No folder in this vault. Since the Workbench layout, 09 AI holds what your AI did, what it learned and your weekly reviews.' },
 ];
 
 /* A FOLDER IS ITS FULL NAME. NEVER ITS NUMBER.
@@ -273,18 +273,24 @@ const STAGES = [
  * the folder the vault really has.
  *
  * `optional` folders are not announced when missing: a vault made before
- * 3.0 has no Outer World, and the Databases and Planner folders have no
- * dashboard of their own beyond a plain list. 3.0 has no work-in-progress
- * folder (the AI gets no area of its own in the vault), and no entry names
- * the 2.x team folder, so neither can ever get a dashboard. */
+ * 3.0 has no Outer World, and a vault from before the Workbench layout
+ * (2026-11-28) keeps Journal, Notes and Contacts inside its Inner World and
+ * has no Workbench or AI folder. In such a vault the My Life entry binds the
+ * Inner World and its dashboard reads the folders inside it. No entry names
+ * the 2.x team folder or the 2.x work-in-progress folder, so neither can ever get a dashboard. */
 const FOLDERS = [
   { key: 'daily', stage: 'input', path: '00 Daily Notes', legacy: ['00 Daily Scratchpad'], title: 'The Daily Notes.', hand: 'raw thought, stamped later' },
   { key: 'inbox', stage: 'input', path: '01 Inbox', legacy: ['01 INBOX'], title: 'The Inbox.', hand: 'it empties, always' },
-  { key: 'inner', stage: 'control', path: '02 Inner World', legacy: ['04 Inner World'], title: 'The Inner World.', hand: 'what you know and live' },
-  { key: 'outer', stage: 'control', path: '03 Outer World', legacy: ['06 Outer World'], title: 'The Outer World.', hand: 'what others made', optional: true },
-  { key: 'assets', stage: 'control', path: '04 Assets', legacy: ['05 Assets'], title: 'The Shelves.', hand: 'files your notes lean on' },
-  { key: 'databases', stage: 'control', path: '05 Databases', legacy: ['07 Databases'], title: 'The Databases.', hand: 'tables, not notes', optional: true },
-  { key: 'planner', stage: 'output', path: '06 Planner', legacy: ['02 Planner'], title: 'The Planner.', hand: 'what gets done', optional: true },
+  { key: 'inner', stage: 'control', path: '02 My Life', legacy: ['02 Inner World', '04 Inner World'], title: 'My Life.', hand: 'what you know and live' },
+  { key: 'journal', stage: 'control', path: '03 Journal', legacy: [], title: 'The Journal.', hand: 'what happened, in your words', optional: true },
+  { key: 'notes', stage: 'control', path: '04 Notes', legacy: [], title: 'The Notes.', hand: 'what you know', optional: true },
+  { key: 'contacts', stage: 'control', path: '05 Contacts', legacy: [], title: 'The Contacts.', hand: 'who you know', optional: true },
+  { key: 'outer', stage: 'control', path: '06 Sources', legacy: ['03 Outer World', '06 Outer World'], title: 'The Sources.', hand: 'what others made', optional: true },
+  { key: 'assets', stage: 'control', path: '10 Files', legacy: ['04 Assets', '05 Assets'], title: 'The Shelves.', hand: 'files your notes lean on' },
+  { key: 'databases', stage: 'control', path: '11 Databases', legacy: ['05 Databases', '07 Databases'], title: 'The Databases.', hand: 'tables, not notes', optional: true },
+  { key: 'planner', stage: 'output', path: '07 Planner', legacy: ['06 Planner', '02 Planner'], title: 'The Planner.', hand: 'what gets done', optional: true },
+  { key: 'workbench', stage: 'output', path: '08 Workbench', legacy: [], title: 'The Workbench.', hand: 'where the work happens', optional: true },
+  { key: 'ai', stage: 'refine', path: '09 AI', legacy: [], title: 'The AI.', hand: 'what it did, what it learned', optional: true },
 ];
 for (const f of FOLDERS) f.defaultPath = f.path;
 
@@ -1354,12 +1360,15 @@ class MyicorConnectPlugin extends Plugin {
     new Notice(message, 12000);
   }
 
-  /** Where synced reflections land, under the Inner World folder the vault really has. */
+  /** Where synced reflections land: 04 Notes/ICOR Journey Notes, or inside the Inner World a vault from before the
+   *  Workbench layout still has. */
   reflectionsDir() {
-    const inner = FOLDERS.find((f) => f.key === REFLECTIONS_FOLDER);
-    const base = findFolder(this.app.vault, inner);
-    if (!base) throw new Error('this vault has no ' + inner.defaultPath + ' folder, so there is nowhere to sync reflections into');
-    return base + '/' + REFLECTIONS_SUBDIR;
+    const notes = FOLDERS.find((f) => f.key === REFLECTIONS_FOLDER);
+    const base = findFolder(this.app.vault, notes);
+    if (base) return base + '/' + REFLECTIONS_SUBDIR;
+    const inner = findFolder(this.app.vault, FOLDERS.find((f) => f.key === 'inner'));
+    if (inner && /Inner World$/.test(inner)) return inner + '/' + REFLECTIONS_SUBDIR;
+    throw new Error('this vault has no ' + notes.defaultPath + ' folder, so there is nowhere to sync reflections into');
   }
 
   /** The Daily Notes folder the vault really has (`00 Daily Notes`, or `00 Daily Scratchpad` in a 2.x vault), else the 3.0 name. */
@@ -2374,7 +2383,7 @@ class DashboardView extends ItemView {
   async renderVaultRows(list) {
     const st = this.plugin.data.reflectionSync;
     let where = FOLDERS.find((f) => f.key === REFLECTIONS_FOLDER).defaultPath + '/' + REFLECTIONS_SUBDIR;
-    try { where = this.plugin.reflectionsDir(); } catch { /* no Inner World folder: the 3.0 name stands */ }
+    try { where = this.plugin.reflectionsDir(); } catch { /* no Notes folder: the 3.0 name stands */ }
     const syncSub = (s) => (s ? s.totalLocal + ' in ' + where + ' · last sync ' + new Date(s.lastSyncAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Your Growth Assignment reflections, as notes you own');
     this.row(list, {
       icon: 'notebook-pen', ok: !!st, title: 'Reflections', sub: syncSub(st),
@@ -2709,6 +2718,11 @@ class RoomDashboardView extends ItemView {
       inner: () => this.renderInner(body),
       outer: () => this.renderOuter(body),
       assets: () => this.renderAssets(body),
+      journal: () => this.renderPlain(body, { what: 'notes', empty: 'your journal entries land here, by year and month' }),
+      notes: () => this.renderPlain(body, { what: 'notes', empty: 'ideas, outlines, drafts and documents live here' }),
+      contacts: () => this.renderPlain(body, { what: 'notes', empty: 'one note per person and per company' }),
+      workbench: () => this.renderPlain(body, { what: 'files', empty: 'start a folder here for anything you are working on' }),
+      ai: () => this.renderPlain(body, { what: 'notes', empty: 'your AI logs what it did here, one file a day' }),
       databases: () => this.renderPlain(body, { what: 'files', empty: 'Objects.base and data too large for notes live here' }),
       planner: () => this.renderPlain(body, { what: 'notes', empty: 'tasks from your task apps land here through ICOR Planner' }),
     }[folder.key];
@@ -2858,20 +2872,39 @@ class RoomDashboardView extends ItemView {
     this.fileRows(arch, this.recent(archived, 5), { empty: 'processed captures will land here' });
   }
 
-  /* ----------------------------------------------------- 02 inner world -- */
+  /* -------------------------------------------- 02 my life (inner world) -- */
+
+  /** The folders the My Life dashboard reads. In the Workbench layout they are top folders of their own; in a vault
+   *  from before it they sit inside the Inner World this view is bound to. */
+  innerPaths() {
+    if (/Inner World$/.test(this.room)) {
+      const r = this.room;
+      return { myLife: r + '/My Life', journal: r + '/Journal', contacts: r + '/Contacts', reflections: r + '/' + REFLECTIONS_SUBDIR };
+    }
+    const at = (key) => FOLDERS.find((f) => f.key === key).path;
+    let reflections = at('notes') + '/' + REFLECTIONS_SUBDIR;
+    try { reflections = this.plugin.reflectionsDir(); } catch { /* the default stands */ }
+    return { myLife: this.room, journal: at('journal'), contacts: at('contacts'), reflections };
+  }
+
+  notesUnder(path) {
+    const prefix = path + '/';
+    return this.plugin.app.vault.getFiles().filter((f) => f.path.startsWith(prefix) && f.extension === 'md' && f.name !== 'README.md' && f.name !== '_template.md');
+  }
 
   renderInner(body) {
-    const journal = this.notes('Journal');
+    const at = this.innerPaths();
+    const journal = this.notesUnder(at.journal);
     const now = new Date();
-    const monthPrefix = this.room + '/Journal/' + now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/';
+    const monthPrefix = at.journal + '/' + now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/';
     const thisMonth = journal.filter((f) => f.path.startsWith(monthPrefix));
-    const goals = this.notes('My Life/Goals');
+    const goals = this.notesUnder(at.myLife + '/Goals');
     const achieved = goals.filter((f) => this.fm(f).status === 'achieved');
-    const projects = this.notes('My Life/Projects');
+    const projects = this.notesUnder(at.myLife + '/Projects');
     const activeProjects = projects.filter((f) => this.fm(f).status === 'active');
-    const people = this.notes('Contacts/People');
-    const companies = this.notes('Contacts/Companies');
-    const reflections = this.notes('ICOR Journey Notes');
+    const people = this.notesUnder(at.contacts + '/People');
+    const companies = this.notesUnder(at.contacts + '/Companies');
+    const reflections = this.notesUnder(at.reflections);
 
     const band = this.slabBand(body);
     this.slab(band, journal.length, null, 'journal entries');

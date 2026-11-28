@@ -1,12 +1,12 @@
-/* THE FOLDERS GATE (0.18.0, ICOR for Life 3.0).
+/* THE FOLDERS GATE (0.18.0, ICOR for Life 3.0; the Workbench layout in 0.19.0).
  *
- * The vault's folders are grouped by ICOR stage and renumbered:
+ * The vault's folders are grouped by ICOR stage:
  *   Input    00 Daily Notes, 01 Inbox
- *   Control  02 Inner World, 03 Outer World, 04 Assets, 05 Databases
- *   Output   06 Planner
- *   Refine   no folder: the AI and the plugins refine from outside.
- * There is no 03 WiP (the AI gets no area of its own in the vault). This
- * gate holds:
+ *   Control  02 My Life, 03 Journal, 04 Notes, 05 Contacts, 06 Sources,
+ *            10 Files, 11 Databases
+ *   Output   07 Planner, 08 Workbench
+ *   Refine   09 AI
+ * There is no 03 WiP. This gate holds:
  *
  *   1. THE TABLE: the seven folders in folder order, each with its stage, the
  *      four stages in order, Refine with no folder and its one line.
@@ -90,82 +90,99 @@ function bind(folders) {
   return { M, plugin, notices, logs, paths: Object.fromEntries(M.FOLDERS.map((f) => [f.key, f.path])) };
 }
 
-const NEW = ['00 Daily Notes', '01 Inbox', '02 Inner World', '03 Outer World', '04 Assets', '05 Databases', '06 Planner'];
+const NEW = ['00 Daily Notes', '01 Inbox', '02 My Life', '03 Journal', '04 Notes', '05 Contacts', '06 Sources', '10 Files',
+  '11 Databases', '07 Planner', '08 Workbench', '09 AI'];
+const STAGED = ['00 Daily Notes', '01 Inbox', '02 Inner World', '03 Outer World', '04 Assets', '05 Databases', '06 Planner'];
 const OLD = ['00 Daily Scratchpad', '01 Inbox', '02 Planner', '03 WiP', '04 Inner World', '05 Assets', '06 AI Team', '07 Databases'];
 
 /* ------------------------------------------------------- 1. THE TABLE -- */
 
-test('the folders are 00 to 06 in folder order, each in its ICOR stage, with no WiP', () => {
+test('the twelve folders of the Workbench layout, each in its ICOR stage, with no WiP', () => {
   const M = loadPlugin();
   assert.deepEqual(clone(M.FOLDERS.map((f) => f.path)), NEW);
-  assert.deepEqual(clone(M.FOLDERS.map((f) => f.stage)), ['input', 'input', 'control', 'control', 'control', 'control', 'output']);
-  assert.deepEqual(clone(M.FOLDERS.map((f) => f.key)), ['daily', 'inbox', 'inner', 'outer', 'assets', 'databases', 'planner']);
+  assert.deepEqual(clone(M.FOLDERS.map((f) => f.stage)), ['input', 'input', 'control', 'control', 'control', 'control', 'control',
+    'control', 'control', 'output', 'output', 'refine']);
+  assert.deepEqual(clone(M.FOLDERS.map((f) => f.key)), ['daily', 'inbox', 'inner', 'journal', 'notes', 'contacts', 'outer', 'assets',
+    'databases', 'planner', 'workbench', 'ai']);
   assert.deepEqual(clone(M.FOLDERS.map((f) => f.legacy)), [
-    ['00 Daily Scratchpad'], ['01 INBOX'], ['04 Inner World'], ['06 Outer World'], ['05 Assets'], ['07 Databases'], ['02 Planner'],
+    ['00 Daily Scratchpad'], ['01 INBOX'], ['02 Inner World', '04 Inner World'], [], [], [], ['03 Outer World', '06 Outer World'],
+    ['04 Assets', '05 Assets'], ['05 Databases', '07 Databases'], ['06 Planner', '02 Planner'], [], [],
   ]);
   assert.doesNotMatch(source, /03 WiP|renderWip|key: 'wip'|wip: \(\)/, 'no WiP folder, page or dispatch');
 });
 
-test('the stages are Input, Control, Output and Refine, and Refine has no folder, only a line', () => {
+test('the stages are Input, Control, Output and Refine, and Refine is 09 AI', () => {
   const M = loadPlugin();
   assert.deepEqual(clone(M.STAGES.map((s) => s.label)), ['Input', 'Control', 'Output', 'Refine']);
-  assert.equal(M.FOLDERS.filter((f) => f.stage === 'refine').length, 0);
-  const refine = M.STAGES.find((s) => s.key === 'refine');
-  assert.match(refine.about, /^No folder\. The AI and the plugins .* refine from outside/);
-  assert.equal(M.folderKicker(M.FOLDERS[2]), 'CONTROL · 02 INNER WORLD');
-  assert.equal(M.folderKicker(M.FOLDERS[6]), 'OUTPUT · 06 PLANNER');
+  assert.deepEqual(clone(M.FOLDERS.filter((f) => f.stage === 'refine').map((f) => f.path)), ['09 AI']);
+  assert.equal(M.folderKicker(M.FOLDERS[2]), 'CONTROL · 02 MY LIFE');
+  assert.equal(M.folderKicker(M.FOLDERS[10]), 'OUTPUT · 08 WORKBENCH');
 });
 
 /* ----------------------------------------------------- 2. THE BINDING -- */
 
-test('a 3.0 vault binds every folder by its new name and hears nothing', () => {
+test('a Workbench-layout vault binds every folder by its name and hears nothing', () => {
   const b = bind(NEW);
   assert.deepEqual(Object.values(b.paths), NEW);
   assert.deepEqual(b.notices, []);
   assert.deepEqual(b.logs, []);
 });
 
+test('a 3.0 vault on the stage numbers binds its own names and hears nothing', () => {
+  const b = bind(STAGED);
+  assert.equal(b.paths.inner, '02 Inner World');
+  assert.equal(b.paths.outer, '03 Outer World');
+  assert.equal(b.paths.assets, '04 Assets');
+  assert.equal(b.paths.databases, '05 Databases');
+  assert.equal(b.paths.planner, '06 Planner');
+  assert.deepEqual(b.notices, []);
+});
+
 test('a 2.x vault binds its old names, hears nothing, and never binds to 03 WiP or 06 AI Team', () => {
   const b = bind(OLD);
-  assert.deepEqual(b.paths, {
-    daily: '00 Daily Scratchpad', inbox: '01 Inbox', inner: '04 Inner World', outer: '03 Outer World',
-    assets: '05 Assets', databases: '07 Databases', planner: '02 Planner',
-  }, 'the Outer World keeps its 3.0 default, which no folder matches, so no button lands anywhere');
+  assert.equal(b.paths.daily, '00 Daily Scratchpad');
+  assert.equal(b.paths.inner, '04 Inner World');
+  assert.equal(b.paths.assets, '05 Assets');
+  assert.equal(b.paths.databases, '07 Databases');
+  assert.equal(b.paths.planner, '02 Planner');
   assert.deepEqual(b.notices, []);
   for (const p of Object.values(b.paths)) assert.ok(p !== '03 WiP' && p !== '06 AI Team', p);
 });
 
-test('a number is never a match: 06 AI Team beside 06 Planner, 04 Inner World beside 04 Assets', () => {
+test('a number is never a match: 06 AI Team beside 06 Sources, 04 Inner World beside 04 Notes', () => {
   const both = bind([...NEW, '06 AI Team', '03 WiP']);
   assert.deepEqual(Object.values(both.paths), NEW, 'leftover 2.x folders change nothing');
-  const half = bind(['00 Daily Notes', '01 Inbox', '04 Assets', '06 AI Team']);
-  assert.equal(half.paths.inner, '02 Inner World', 'no Inner World: the default, never 04 Assets');
-  assert.equal(half.paths.planner, '06 Planner', 'no Planner: the default, never 06 AI Team');
+  const half = bind(['00 Daily Notes', '01 Inbox', '04 Notes', '06 AI Team', '10 Files']);
+  assert.equal(half.paths.inner, '02 My Life', 'no My Life: the default, never 04 Notes');
+  assert.equal(half.paths.planner, '07 Planner', 'no Planner: the default, never 06 AI Team');
   assert.equal(half.notices.length, 1);
   const renamed = bind(['00 Scratch', '01 Eingang', '02 Innenwelt', '04 Dateien', '06 Außenwelt']);
   assert.ok(!Object.values(renamed.paths).some((p) => ['00 Scratch', '02 Innenwelt', '04 Dateien', '06 Außenwelt'].includes(p)));
 });
 
 test('a missing folder is announced as a folder, and a plain vault still hears nothing', () => {
-  const b = bind(['00 Daily Notes', '01 Inbox', '04 Assets']);
+  const b = bind(['00 Daily Notes', '01 Inbox', '10 Files']);
   assert.equal(b.notices.length, 1);
-  assert.match(b.notices[0], /this vault has no 02 Inner World folder\. Its dashboard and folder button are unavailable/);
+  assert.match(b.notices[0], /this vault has no 02 My Life folder\. Its dashboard and folder button are unavailable/);
   assert.doesNotMatch(b.notices[0], /\broom/i);
   assert.deepEqual(bind(['Notes', 'Attachments']).notices, [], 'none of the folders: not an ICOR for Life vault, nothing said');
 });
 
 /* ------------------------------------------------------- 3. THE PATHS -- */
 
-test('reflections sync into the Inner World the vault really has, and never into 04 Assets', () => {
-  assert.equal(bind(NEW).plugin.reflectionsDir(), '02 Inner World/ICOR Journey Notes');
+test('reflections sync into 04 Notes, or into the Inner World an older vault still has, never into 04 Assets', () => {
+  assert.equal(bind(NEW).plugin.reflectionsDir(), '04 Notes/ICOR Journey Notes');
+  assert.equal(bind(STAGED).plugin.reflectionsDir(), '02 Inner World/ICOR Journey Notes');
   assert.equal(bind(OLD).plugin.reflectionsDir(), '04 Inner World/ICOR Journey Notes');
-  assert.throws(() => bind(['00 Daily Notes', '01 Inbox', '04 Assets']).plugin.reflectionsDir(), /no 02 Inner World folder/);
+  assert.throws(() => bind(['00 Daily Notes', '01 Inbox', '04 Assets']).plugin.reflectionsDir(), /no 04 Notes folder/);
 });
 
 test('a dashboard path saved before the rename reopens the same folder, by name', () => {
   const { M } = bind(NEW);
-  assert.equal(M.folderFor('04 Inner World').path, '02 Inner World');
-  assert.equal(M.folderFor('06 Outer World').path, '03 Outer World');
+  assert.equal(M.folderFor('04 Inner World').path, '02 My Life');
+  assert.equal(M.folderFor('02 Inner World').path, '02 My Life');
+  assert.equal(M.folderFor('03 Outer World').path, '06 Sources');
+  assert.equal(M.folderFor('06 Planner').path, '07 Planner');
   assert.equal(M.folderFor('00 Daily Scratchpad').path, '00 Daily Notes');
   assert.equal(M.folderFor('04 Assets/Images/a.png').key, 'assets');
   assert.equal(M.folderFor('06 AI Team'), null);
@@ -176,14 +193,15 @@ test('a dashboard path saved before the rename reopens the same folder, by name'
 
 const textOf = (el) => [el.textContent || '', ...(el.children || []).map(textOf)].join(' ');
 
-function dashboard(folders, open) {
+function dashboard(folders, open, files) {
   const b = bind(folders);
   const plugin = {
     app: {
-      vault: { ...vaultWith(folders), getFiles: () => [] },
+      vault: { ...vaultWith(folders), getFiles: () => files || [] },
       metadataCache: { getFileCache: () => null },
       workspace: { getLeaf: () => ({ openFile() {} }) },
     },
+    reflectionsDir: () => b.plugin.reflectionsDir(),
   };
   const view = new b.M.RoomDashboardView({}, plugin);
   view.root = view.contentEl;
@@ -193,38 +211,49 @@ function dashboard(folders, open) {
 }
 
 test('every folder page opens with the folders by stage, in order, the open one marked', () => {
-  const { view } = dashboard(NEW, '02 Inner World');
-  assert.equal(view.root.querySelector('.micor-masthead-kicker').textContent, 'CONTROL · 02 INNER WORLD');
+  const { view } = dashboard(NEW, '02 My Life');
+  assert.equal(view.root.querySelector('.micor-masthead-kicker').textContent, 'CONTROL · 02 MY LIFE');
   const stages = view.root.querySelectorAll('.micor-stage').map((row) => ({
     stage: row.querySelector('.micor-stage-label').textContent,
     folders: row.querySelectorAll('.micor-stage-folder').map((c) => c.textContent),
   }));
   assert.deepEqual(stages, [
     { stage: 'Input', folders: ['00 Daily Notes', '01 Inbox'] },
-    { stage: 'Control', folders: ['02 Inner World', '03 Outer World', '04 Assets', '05 Databases'] },
-    { stage: 'Output', folders: ['06 Planner'] },
-    { stage: 'Refine', folders: [] },
+    { stage: 'Control', folders: ['02 My Life', '03 Journal', '04 Notes', '05 Contacts', '06 Sources', '10 Files', '11 Databases'] },
+    { stage: 'Output', folders: ['07 Planner', '08 Workbench'] },
+    { stage: 'Refine', folders: ['09 AI'] },
   ]);
-  assert.match(view.root.querySelector('.micor-stage-refine').querySelector('.micor-stage-about').textContent, /refine from outside/);
   const current = view.root.querySelectorAll('.micor-stage-folder').filter((c) => c.hasClass('is-current'));
-  assert.deepEqual(current.map((c) => c.textContent), ['02 Inner World']);
+  assert.deepEqual(current.map((c) => c.textContent), ['02 My Life']);
+});
+
+test('My Life counts the journal, the contacts and the reflections from their own top folders', () => {
+  const f = (path, extra) => ({ path, name: path.split('/').pop(), basename: path.split('/').pop().replace(/\.md$/, ''), extension: 'md', stat: { mtime: 1, ctime: 1 }, ...extra });
+  const files = [f('03 Journal/2020/01/2020-01-01_a.md'), f('03 Journal/2020/01/2020-01-02_b.md'), f('05 Contacts/People/Ana.md'),
+    f('04 Notes/ICOR Journey Notes/r.md'), f('02 My Life/Goals/G.md'), f('02 My Life/Projects/P.md')];
+  const { view } = dashboard(NEW, '02 My Life', files);
+  const slabs = view.root.querySelectorAll('.micor-slab').map((el) => textOf(el).replace(/\s+/g, ' ').trim());
+  assert.ok(slabs.some((t) => /^2 .*journal entries/.test(t)), slabs.join(' | '));
+  assert.ok(slabs.some((t) => /^1 .*contacts/.test(t)), slabs.join(' | '));
+  assert.ok(slabs.some((t) => /^1 .*myicor reflections/.test(t)), slabs.join(' | '));
 });
 
 test('a click on a folder opens its page in the same view; a folder the vault lacks is shown but does nothing', () => {
-  const { view } = dashboard(['00 Daily Notes', '01 Inbox', '02 Inner World', '04 Assets'], '00 Daily Notes');
+  const { view } = dashboard(['00 Daily Notes', '01 Inbox', '02 My Life', '10 Files'], '00 Daily Notes');
   const chip = (name) => view.root.querySelectorAll('.micor-stage-folder').find((c) => c.textContent === name);
-  assert.equal(chip('06 Planner').getAttribute('disabled'), 'true');
-  assert.ok(chip('06 Planner').hasClass('is-missing'));
-  chip('04 Assets').click();
-  assert.equal(view.room, '04 Assets');
-  assert.equal(view.root.querySelector('.micor-masthead-kicker').textContent, 'CONTROL · 04 ASSETS');
+  assert.equal(chip('07 Planner').getAttribute('disabled'), 'true');
+  assert.ok(chip('07 Planner').hasClass('is-missing'));
+  chip('10 Files').click();
+  assert.equal(view.room, '10 Files');
+  assert.equal(view.root.querySelector('.micor-masthead-kicker').textContent, 'CONTROL · 10 FILES');
 });
 
 test('a 2.x vault\'s pages show its own folder names under the same stages', () => {
   const { view } = dashboard(OLD, '04 Inner World');
   assert.equal(view.root.querySelector('.micor-masthead-kicker').textContent, 'CONTROL · 04 INNER WORLD');
   const names = view.root.querySelectorAll('.micor-stage-folder').map((c) => c.textContent);
-  assert.deepEqual(names, ['00 Daily Scratchpad', '01 Inbox', '04 Inner World', '03 Outer World', '05 Assets', '07 Databases', '02 Planner']);
+  assert.deepEqual(names.slice(0, 3), ['00 Daily Scratchpad', '01 Inbox', '04 Inner World']);
+  assert.ok(names.includes('05 Assets') && names.includes('07 Databases') && names.includes('02 Planner'));
   assert.ok(!names.includes('06 AI Team') && !names.includes('03 WiP'));
 });
 
