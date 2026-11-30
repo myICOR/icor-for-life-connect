@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to ICOR Connect. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-30
+
+The first public release under the PolyForm Shield License 1.0.0 (see `LICENSE`).
+
+ICOR Connect brings your app.myicor.com account into your vault: ICOR Journey and Growth Assignment dashboards, knowledge-base search, reflections synced as notes you own, and myICOR context for Claude sessions. Part of the ICOR for Life suite.
+
+Versions before 1.0.0 were published under earlier licences and stay under them: the MIT License from 0.16.0, and the ICOR for Life Source-Available License (Code) v1.0 before that. Their history is not part of this repository.
+
+### Thanks
+
+Fixes and features contributed from outside before 1.0.0 are part of this release and keep their MIT notice in `NOTICE-mit.md`:
+
+- Ian Slattery (@ipslatte): two fixes (#2, #4).
