@@ -1,7 +1,7 @@
 {
   "id": "icor-for-life-connect",
   "name": "ICOR Connect",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minAppVersion": "1.11.4",
   "description": "Bring your myICOR account into your vault, with ICOR Journey dashboards, knowledge-base search and your reflections synced as notes you own. Part of the ICOR for Life suite. Works best with the free ICOR for Life folder from myicor.com.",
   "author": "Paperless Movement S.L.",

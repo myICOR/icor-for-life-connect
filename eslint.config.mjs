@@ -5,8 +5,8 @@
  * package.json rules run on package.json. The names main.js gives every module from outside the bundle are declared
  * as globals: `IcorKit` (the ICOR kit block), and CommonJS's `require` and `module` (src/main.js sets module.exports;
  * the sign-in requires http, child_process and electron inside functions, on the desktop only, so a phone never loads
- * them). The tests and the build get ESLint's recommended rules. Not linted: main.js (made from src/) and
- * test/icor-kit.verify.mjs (written by ICOR Objects' kit/sync.mjs). */
+ * them). The tests and the build get ESLint's recommended rules. Not linted: main.js (made from src/), and
+ * src/icor-kit.js and test/icor-kit.verify.mjs (written by ICOR Objects' kit/sync.mjs). */
 import js from '@eslint/js';
 import globals from 'globals';
 import obsidianmd from 'eslint-plugin-obsidianmd';
@@ -19,7 +19,7 @@ const unused = ['error', { caughtErrors: 'none', ignoreRestSiblings: true }];
 const forSrc = (c) => (!c.files || c.files.every((f) => typeof f === 'string' && f.startsWith('**/*.') && /\bjs\b/.test(f)) ? { ...c, files: ['src/**/*.js'] } : c);
 
 export default [
-  { ignores: ['main.js', 'node_modules/**', 'test/icor-kit.verify.mjs'] },
+  { ignores: ['main.js', 'node_modules/**', 'src/icor-kit.js', 'test/icor-kit.verify.mjs'] },
   ...obsidianmd.configs.recommended.map(forSrc),
   {
     files: ['src/**/*.js'],

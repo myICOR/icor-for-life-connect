@@ -2,6 +2,13 @@
 
 All notable changes to ICOR Connect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-08
+
+- ICOR kit 1.15.0: clean for the directory's source and CSS scan (Obsidian's createEl, no unnecessary type assertions, no text-decoration-color, clip-path, column-gap or :has in the settings look); nothing behaves differently
+- The build makes main.js from the repository's own files (the ICOR kit lives in src/icor-kit.js), so the directory's build check passes
+- Its own styles use no all, no important flag and no multi-value text-decoration; nothing looks different
+- README: What it touches names the browser opener (macOS) and the local sign-in listener
+
 ## [2.0.0] - 2026-12-08
 
 - **The ICOR for Life 3.0 launch version.** Connect is rebuilt for the ICOR kit and the INKLINERL design, and works with inline objects in every note and the Context sidebar across the suite. Nothing in your notes, settings or data changes.
