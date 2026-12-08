@@ -46,8 +46,10 @@ open the pull request.
   readable in one pass gets merged; one that mixes concerns gets bounced
   with a `too-big` label.
 - Add or update tests for the behaviour you change.
+- The code lives in `src/` (plain JavaScript modules); `main.js` is built
+  from it and committed. After a change: `npm ci` once, then `npm run build`.
 - Run the gate locally and paste its output into the pull request:
-  `npm test`.
+  `npm run gate` (main.js is what `src/` builds, the lint, the tests).
 - Do not bump the version. Leave `manifest.json`, `package.json` and
   `versions.json` alone, and do not edit `CHANGELOG.md`: we bump the version
   and write the changelog at release, on our own cadence. A pull request

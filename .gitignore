@@ -5,3 +5,6 @@ data.json
 # other env file: OAuth tokens and API keys, never in git or a release
 .env
 .icor-for-life/
+
+# Build and lint tools (npm ci), never in git
+node_modules/

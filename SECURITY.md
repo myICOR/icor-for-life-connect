@@ -126,8 +126,8 @@ that boundary is enforced, is a security boundary and we treat it as one.
 
 **Note on the published artifact.** This repository distributes the built plugin
 (`main.js`, `manifest.json`, `styles.css`). `main.js` is a readable, non-minified
-esbuild bundle, so it can be reviewed directly. The TypeScript source is not
-published in this repository.
+esbuild bundle of plain JavaScript modules (since 1.7.1; there is no
+TypeScript), so it can be reviewed directly.
 
 ## Out of scope
 
