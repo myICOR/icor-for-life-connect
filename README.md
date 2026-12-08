@@ -92,6 +92,16 @@ to the new place. The old file stays until you remove it.
 
 - **Talks to app.myicor.com** to fetch your own membership data. That is the
   point of the plugin, and it is the only place it connects to.
+- **Opens your browser to sign in, on the desktop.** On a Mac it runs the
+  system's own `open` command (`/usr/bin/open`, through Node's
+  `child_process`) with the myICOR sign-in page's address as its one
+  argument, never through a shell, because Electron's own way of opening a
+  browser there can bring the browser forward without the page. Elsewhere it
+  asks Electron to open the page. It runs no other program.
+- **Listens on your own computer while you sign in.** A small local server on
+  `127.0.0.1` waits for the browser to hand back the sign-in and closes when
+  the sign-in is done (after five minutes at most). Nothing outside your
+  computer can reach it.
 - **Writes your reflections into your vault** as notes you own, in
   `04 Notes/ICOR Journey Notes`. Nothing else.
 - **Stores your connection keys** where the setting above says.

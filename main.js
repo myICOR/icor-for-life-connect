@@ -35,8 +35,8 @@
 'use strict';
 
 /* ICOR kit: BEGIN. Written by node kit/sync.mjs from ICOR Objects; never edit between BEGIN and END: change kit/ in ICOR Objects, then sync. */
-/* ICOR kit 1.14.0, copied from icor-for-life-objects/kit by kit/sync.mjs. Do not edit this copy: change kit/ in ICOR Objects, then sync. */
-/* ICOR kit 1.14.0, plain JavaScript (ES2022), built from kit/index.ts by kit/build.mjs. Defines `var IcorKit` and nothing else. */
+/* ICOR kit 1.15.0, copied from icor-for-life-objects/kit by kit/sync.mjs. Do not edit this copy: change kit/ in ICOR Objects, then sync. */
+/* ICOR kit 1.15.0, plain JavaScript (ES2022), built from kit/index.ts by kit/build.mjs. Defines `var IcorKit` and nothing else. */
 "use strict";
 var IcorKit = (() => {
   var __defProp = Object.defineProperty;
@@ -225,6 +225,7 @@ var IcorKit = (() => {
     navSessionsOrdered: () => navSessionsOrdered,
     navSessionsShown: () => navSessionsShown,
     navStateOfAll: () => navStateOfAll,
+    newEl: () => newEl,
     newerKit: () => newerKit,
     nounOfTemporary: () => nounOfTemporary,
     nudgeOf: () => nudgeOf,
@@ -1727,6 +1728,11 @@ var IcorKit = (() => {
   };
   var docOf = (el) => el.doc ?? el.ownerDocument;
   var winOf = (el) => el.win ?? docOf(el).defaultView;
+  function newEl(near, tag) {
+    const doc = typeof near.createElement === "function" ? near : docOf(near);
+    const win = doc.win ?? doc.defaultView;
+    return typeof win?.createEl === "function" ? win.createEl(tag) : doc.createElement(tag);
+  }
   var QUIET_DEBUG = false;
   function kitDebug(on) {
     QUIET_DEBUG = on;
@@ -1737,7 +1743,7 @@ var IcorKit = (() => {
   var seq = 0;
   var uid = (what) => `ik-set-${what}-${++seq}`;
   function mk(parent, tag, cls, text) {
-    const e = docOf(parent).createElement(tag);
+    const e = newEl(parent, tag);
     if (cls) e.className = cls;
     if (text !== void 0) e.textContent = text;
     parent.appendChild(e);
@@ -2085,7 +2091,7 @@ var IcorKit = (() => {
     button.addEventListener("click", () => {
       const parent = button.parentElement;
       if (!parent) return;
-      const box = docOf(button).createElement("span");
+      const box = newEl(button, "span");
       box.className = "ik-set-confirm";
       box.setAttribute("role", "group");
       parent.insertBefore(box, button);
@@ -2561,6 +2567,7 @@ var IcorKit = (() => {
       msg.textContent = "";
       const who = value && !recording ? o.conflict?.(value) : null;
       field.classList.toggle("is-bad", !!who);
+      root.classList.toggle("is-bad", !!who);
       if (who) msg.textContent = `${chordCaps(value, mac)} is taken by ${who}. Pick another.`;
       else if (!value && !recording && o.suggest) {
         const s = o.suggest;
@@ -2635,7 +2642,10 @@ var IcorKit = (() => {
       if (it.icon) icon(mk(r, "span", "ik-set-list__icon"), it.icon).setAttribute("aria-hidden", "true");
       const main = mk(r, "div", "ik-set-list__main");
       mk(main, "span", "ik-set-list__name", it.name);
-      if (it.sub) mk(main, "span", "ik-set-list__sub", it.sub);
+      if (it.sub) {
+        mk(main, "span", "ik-set-list__sub", it.sub);
+        r.classList.add("has-sub");
+      }
       if (it.status) mk(r, "span", "ik-set-list__status", it.status);
       if (it.menu?.length) {
         const m = mk(r, "button", "ik-icon-btn ik-set-list__menu");
@@ -2910,10 +2920,10 @@ var IcorKit = (() => {
     const role = spec.role ?? "tablist";
     const itemRole = role === "tablist" ? "tab" : "radio";
     const on = role === "tablist" ? "aria-selected" : "aria-checked";
-    const el = doc.createElement("div");
+    const el = newEl(doc, "div");
     el.className = ["ik-seg", spec.icons ? "ik-seg--icons" : "", spec.size === "sm" ? "ik-seg--sm" : "", spec.fill ? "ik-seg--fill" : "", spec.scroll ? "ik-seg--scroll" : "", spec.cls ?? ""].filter(Boolean).join(" ");
     el.setAttribute("role", role);
-    const nameEl = doc.createElement("span");
+    const nameEl = newEl(doc, "span");
     nameEl.id = `ik-seg-${++segUid}`;
     nameEl.hidden = true;
     nameEl.textContent = spec.label;
@@ -2924,25 +2934,25 @@ var IcorKit = (() => {
     let value = spec.value;
     const buttons = [];
     for (const o of spec.options) {
-      const b = doc.createElement("button");
+      const b = newEl(doc, "button");
       b.type = "button";
       const iconOnly = !!(spec.icons || o.iconOnly) && !!o.icon;
       b.className = ["ik-seg__opt", iconOnly ? "ik-seg__opt--icon" : "", o.cls ?? ""].filter(Boolean).join(" ");
       b.setAttribute("role", itemRole);
       b.dataset.value = o.value;
       if (o.icon) {
-        const i = doc.createElement("span");
+        const i = newEl(doc, "span");
         i.className = "ik-seg__icon";
         i.setAttribute("aria-hidden", "true");
         b.appendChild(i);
         drawIcon(i, o.icon);
       }
-      const l = doc.createElement("span");
+      const l = newEl(doc, "span");
       l.className = "ik-seg__label";
       l.textContent = o.label;
       b.appendChild(l);
       if (o.count !== void 0 && o.count !== "") {
-        const c = doc.createElement("span");
+        const c = newEl(doc, "span");
         c.className = "ik-seg__count";
         c.textContent = String(o.count);
         b.appendChild(c);
@@ -3188,7 +3198,7 @@ var IcorKit = (() => {
     return i;
   }
   function hintsFor(dataHints, head, mac, max = 3) {
-    if (dataHints) return dataHints.split(";").map((h) => h.split(":")).filter((p) => p.length === 2).map((p) => [p[0], p[1]]).slice(0, max);
+    if (dataHints) return dataHints.split(";").map((h) => h.split(":")).filter((p) => p.length === 2).map(([k = "", v = ""]) => [k, v]).slice(0, max);
     void mac;
     if (head) return [["↑↓", "move"], ["←→", "fold"], ["esc", "back"]];
     return [["↑↓", "move"], [".", "menu"], ["esc", "back"]];
@@ -3258,7 +3268,7 @@ var IcorKit = (() => {
     fire("icor-context:setting", { autoOpen: on });
   }
   function mk2(parent, tag, cls, text) {
-    const e = docOf(parent).createElement(tag);
+    const e = newEl(parent, tag);
     if (cls) e.className = cls;
     if (text !== void 0) e.textContent = text;
     parent.appendChild(e);
@@ -3356,12 +3366,12 @@ var IcorKit = (() => {
     if (exact) return exact.el;
     if (key.row !== null) {
       const sameRow = cands.filter((c) => c.key.row === key.row && c.key.cls === key.cls);
-      return sameRow.length === 1 ? sameRow[0].el : null;
+      return sameRow.length === 1 ? sameRow[0]?.el ?? null : null;
     }
     const loose2 = cands.filter((c) => c.key.row === null && c.key.cls === key.cls);
     const worded = loose2.filter((c) => c.key.text === key.text);
-    if (worded.length) return worded[0].el;
-    return loose2.length === 1 ? loose2[0].el : null;
+    if (worded.length) return worded[0]?.el ?? null;
+    return loose2.length === 1 ? loose2[0]?.el ?? null : null;
   }
   var CLICK_CARRY_MS = 3e3;
   function contextHostWith(plugin, vault) {
@@ -3454,7 +3464,6 @@ var IcorKit = (() => {
     };
     const build = (view) => {
       const c = view.contentEl;
-      c.empty?.();
       c.textContent = "";
       c.classList.add("icor-context-host");
       const root = mk2(c, "section", "icor-context");
@@ -3622,7 +3631,7 @@ var IcorKit = (() => {
         sec.id = `icor-context-panel-${front.id}`;
         sec.setAttribute("aria-label", front.label);
       }
-      const tree = doc.createElement("div");
+      const tree = newEl(doc, "div");
       tree.className = "icor-context__tree";
       tree.setAttribute("role", "tree");
       tree.setAttribute("aria-label", front.label);
@@ -3732,7 +3741,7 @@ var IcorKit = (() => {
         return;
       }
       const doc = docOf(root);
-      const sec = doc.createElement("div");
+      const sec = newEl(doc, "div");
       sec.className = "ids-section";
       sec.dataset.icorSection = entry.id;
       sec.dataset.owner = entry.owner;
@@ -3879,14 +3888,16 @@ var IcorKit = (() => {
       if (!list2.length) return;
       if (!list2.some((i) => i.tabIndex === 0)) {
         for (const i of list2) i.tabIndex = -1;
-        list2[0].tabIndex = 0;
+        const first = list2[0];
+        if (first) first.tabIndex = 0;
       }
     };
     const focusItem = (root, el, quiet = false) => {
       if (!el) return;
       for (const i of root.querySelectorAll('[role="treeitem"][tabindex="0"]')) if (i !== el) i.tabIndex = -1;
       el.tabIndex = 0;
-      el.focus({ preventScroll: true, focusVisible: !quiet });
+      const how = { preventScroll: true, focusVisible: !quiet };
+      el.focus(how);
       el.scrollIntoView?.({ block: "nearest" });
     };
     const landing = (root) => {
@@ -4404,7 +4415,7 @@ var IcorKit = (() => {
     return rank(owner) < rank(cur.owner);
   }
   function mk3(parent, tag, cls, text) {
-    const e = docOf(parent).createElement(tag);
+    const e = newEl(parent, tag);
     if (cls) e.className = cls;
     if (text !== void 0) e.textContent = text;
     parent.appendChild(e);
@@ -4881,8 +4892,8 @@ var IcorKit = (() => {
     if (!s) return null;
     const wiki = /^!?\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]$/.exec(s);
     const md = /^!?\[[^\]]*\]\(<?([^)>]+)>?\)$/.exec(s);
-    if (wiki) s = wiki[1].trim();
-    else if (md) s = asWritten(md[1].trim());
+    if (wiki) s = (wiki[1] ?? "").trim();
+    else if (md) s = asWritten((md[1] ?? "").trim());
     if (/^[a-z]+:\/\//i.test(s)) return null;
     const ext = /\.([a-z0-9]+)$/i.exec(s)?.[1]?.toLowerCase();
     return ext && AVATAR_EXTENSIONS.includes(ext) ? s : null;
@@ -5133,7 +5144,7 @@ var IcorKit = (() => {
       if (out.length && out.join("-").length + 1 + w.length > maxLength) break;
       out.push(w);
     }
-    while (out.length > 1 && SMALL_WORDS.has(out[out.length - 1])) out.pop();
+    while (out.length > 1 && SMALL_WORDS.has(out.at(-1) ?? "")) out.pop();
     return out.join("-");
   }
   function safeName(title) {
@@ -5231,7 +5242,7 @@ var IcorKit = (() => {
     if (!started || !spec) return null;
     if (MUST_CONNECT.includes(type)) {
       const have = CONNECT_FIELDS.filter((f) => spec.links?.[f]);
-      if (have.length && have.every((f) => emptyValue(fm[f]))) return { field: have[0], text: "Connect it to a project, Key Element or topic" };
+      if (have.length && have.every((f) => emptyValue(fm[f]))) return { field: have[0] ?? "", text: "Connect it to a project, Key Element or topic" };
     }
     for (const f of spec.required ?? []) {
       if (NOT_ASKED.has(f) || !emptyValue(fm[f]) || optionalNow(spec, f, fm)) continue;
@@ -5443,7 +5454,7 @@ var IcorKit = (() => {
       const sizer = root.querySelector(".cm-sizer") ?? root.querySelector(".view-content");
       let hints = null;
       if (sizer) {
-        const box = doc.createElement("div");
+        const box = newEl(doc, "div");
         box.className = "ik-fresh-hints";
         const text = sizer.querySelector(":scope > .cm-contentContainer");
         if (text) text.insertAdjacentElement("afterend", box);
@@ -5511,11 +5522,11 @@ var IcorKit = (() => {
 ${body}`;
         });
         exists?.remove();
-        exists = doc.createElement("div");
+        exists = newEl(doc, "div");
         exists.className = "ik-fresh-exists";
         const what = o.noun ?? "note";
         exists.textContent = `A ${what} called ${other.basename} exists · `;
-        const k = doc.createElement("span");
+        const k = newEl(doc, "span");
         k.className = "ik-key ik-key--quiet";
         k.textContent = "⌘↵";
         exists.appendChild(k);
@@ -5763,7 +5774,7 @@ ${body}`;
       }
     }
     let c = 4294967295;
-    for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ c >>> 8;
+    for (const b of bytes) c = (CRC[(c ^ b) & 255] ?? 0) ^ c >>> 8;
     return (c ^ 4294967295) >>> 0;
   }
   var utf8 = (s) => new TextEncoder().encode(s);
@@ -6437,7 +6448,7 @@ ${body}`;
         const m = new Modal(this.plugin.app);
         const el = m.contentEl, doc = docOf(el);
         const mk4 = (parent, tag, cls, text) => {
-          const e = doc.createElement(tag);
+          const e = newEl(doc, tag);
           if (cls) e.className = cls;
           if (text !== void 0) e.textContent = text;
           parent.appendChild(e);
@@ -6553,7 +6564,7 @@ ${body}`;
             continue;
           }
           if (had) continue;
-          const b = docOf(actions).createElement("button");
+          const b = newEl(actions, "button");
           b.type = "button";
           b.className = "ik-guard-badge";
           b.textContent = "Update waiting: review";
@@ -6578,12 +6589,14 @@ ${body}`;
       if (!this.waiting) {
         const a = this.undoable;
         if (!a) return;
-        const latest2 = a.changes[a.changes.length - 1];
+        const latest2 = a.changes.at(-1);
+        if (!latest2) return;
         const undo = banner(page, { text: `${guardHeading(this.name, latest2)}. If it does not suit you, you can put your notes back as they were.`, icon: "history", action: { label: "Undo this update's changes to my notes", run: () => this.openUndo() } });
         undo.classList.add("ik-set-banner--quiet", "ik-guard-line", "ik-guard-line--undo");
         return;
       }
-      const latest = this.pending[this.pending.length - 1];
+      const latest = this.pending.at(-1);
+      if (!latest) return;
       const line = banner(page, { text: `Update waiting: ${guardHeading(this.name, latest)}. It works as before until you review it.`, icon: "info", action: { label: "Review", run: () => this.open({ user: true }) } });
       line.classList.add("ik-set-banner--quiet", "ik-guard-line");
     }
@@ -6627,7 +6640,8 @@ ${body}`;
           if (this.openNow) return;
           this.openNow = true;
         }
-        if (!this.waiting) {
+        const latest = this.pending.at(-1);
+        if (!latest) {
           this.openNow = false;
           return;
         }
@@ -6639,7 +6653,7 @@ ${body}`;
         }
         await new Promise((done) => {
           const m = new Modal(this.plugin.app);
-          const first = this.drawNotice(m, done);
+          const first = this.drawNotice(m, latest, done);
           m.open();
           first.focus();
         });
@@ -6648,11 +6662,10 @@ ${body}`;
         throw e;
       }
     }
-    drawNotice(m, done) {
-      const latest = this.pending[this.pending.length - 1];
+    drawNotice(m, latest, done) {
       const el = m.contentEl, doc = docOf(el);
       const mk4 = (parent, tag, cls, text) => {
-        const e = doc.createElement(tag);
+        const e = newEl(doc, tag);
         if (cls) e.className = cls;
         if (text !== void 0) e.textContent = text;
         parent.appendChild(e);
@@ -6775,7 +6788,7 @@ ${body}`;
   });
 
   // kit/index.ts
-  var kitVersion = "1.14.0";
+  var kitVersion = "1.15.0";
   var SCHEMA_PATH = "_System/schema.json";
   var DAILY_TYPE = "scratchpad";
   var LEGACY_FOLDERS = {
@@ -7101,7 +7114,7 @@ ${body}`;
   function typeBadge(el, o) {
     const schema = o.schema ?? (o.app ? schemaOf(o.app) : defaultSchema());
     const look = typeBadgeLook(schema, o.type, o.size ?? 28);
-    const b = docOf(el).createElement("span");
+    const b = newEl(el, "span");
     const cls = ["ik-badge", `ik-badge--${look.size}`];
     if (!look.ink) cls.push("is-neutral");
     if (o.state === "lit" || o.state === "quiet") cls.push(`is-${o.state}`);
@@ -7130,7 +7143,7 @@ ${body}`;
     const src = shape ? avatarSrc(o.app, o.file) : null;
     if (!shape || !src) return badge();
     const doc = docOf(el);
-    const box = doc.createElement("span");
+    const box = newEl(doc, "span");
     box.className = ["ik-avatar", `is-${shape}`, o.cls ?? ""].filter(Boolean).join(" ");
     box.style.setProperty("--ik-avatar-size", `${size}px`);
     if (shape === "square") box.style.setProperty("--ik-avatar-radius", `${avatarRadius(size)}px`);
@@ -7141,13 +7154,13 @@ ${body}`;
       box.setAttribute("role", "img");
       box.setAttribute("aria-label", name);
     }
-    const img = doc.createElement("img");
+    const img = newEl(doc, "img");
     img.alt = "";
     img.draggable = false;
     img.decoding = "async";
     img.src = src;
     img.addEventListener("error", () => {
-      const holder = doc.createElement("span");
+      const holder = newEl(doc, "span");
       box.replaceWith(holder);
       const b = typeBadge(holder, { type, size, schema, state: o.state, label: o.label === false ? false : void 0, cls: o.cls });
       holder.replaceWith(b);

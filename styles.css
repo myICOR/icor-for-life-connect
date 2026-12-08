@@ -246,15 +246,14 @@ body.is-mobile .micor-explorer-button, body.is-mobile .micor-nav-item { min-heig
 .micor-small { font: 400 13px/1.3 var(--micor-body); color: var(--micor-faint); }
 .micor-dash .micor-link {
   margin: 0; padding: 0; height: auto;
-  border: 0; background: none; box-shadow: none;
+  /* the underline in the outline colour: a 1 px inner edge at the foot of the box (no layout change) */
+  border: 0; background: none; box-shadow: inset 0 -1px 0 var(--micor-outline);
   font: 500 13.5px/1.3 var(--micor-body);
   color: var(--micor-dim);
-  text-decoration: underline;
-  text-decoration-color: var(--micor-outline);
-  text-underline-offset: 3px;
+  text-decoration: none;
   cursor: pointer;
 }
-.micor-dash .micor-link:hover { color: var(--micor-paper); text-decoration-color: currentColor; }
+.micor-dash .micor-link:hover { color: var(--micor-paper); box-shadow: inset 0 -1px 0 currentColor; }
 .micor-label { font: 600 11px/1.2 var(--micor-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--micor-faint); }
 
 /* --------------------------------------------------------- masthead ----- */
@@ -347,7 +346,28 @@ body.is-mobile .micor-explorer-button, body.is-mobile .micor-nav-item { min-heig
 /* --------------------------------------------------------- vault -------- */
 
 .micor-dash .micor-quiet-btn {
-  all: unset;
+  appearance: unset;
+  box-sizing: unset;
+  margin: unset;
+  corner-shape: unset;
+  background: unset;
+  box-shadow: unset;
+  outline: unset;
+  font: unset;
+  -webkit-app-region: unset;
+  animation: unset;
+  flex: unset;
+  justify-content: unset;
+  min-width: unset;
+  opacity: unset;
+  outline-offset: unset;
+  text-align: unset;
+  text-rendering: unset;
+  text-shadow: unset;
+  user-select: unset;
+  white-space: unset;
+  width: unset;
+  word-spacing: unset;
   font-family: var(--micor-mono);
   font-size: 11px;
   font-weight: 500;
@@ -383,31 +403,82 @@ body.is-mobile .micor-explorer-button, body.is-mobile .micor-nav-item { min-heig
 .micor-dash .micor-search-input,
 .micor-dash .micor-search-input:hover,
 .micor-dash .micor-search-input:active {
-  all: unset;
+  appearance: unset;
+  display: unset;
+  margin: unset;
+  corner-shape: unset;
+  font: unset;
+  -webkit-app-region: unset;
+  align-items: unset;
+  animation: unset;
+  cursor: unset;
+  flex: unset;
+  justify-content: unset;
+  letter-spacing: unset;
+  min-width: unset;
+  opacity: unset;
+  outline-offset: unset;
+  text-align: unset;
+  text-rendering: unset;
+  text-shadow: unset;
+  text-transform: unset;
+  user-select: unset;
+  white-space: unset;
+  word-spacing: unset;
   box-sizing: border-box;
   width: 100%;
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid var(--ink-line-rest, var(--micor-hairline)) !important;
-  border-radius: 0 !important;
-  padding: var(--size-4-2, 8px) 28px 10px 26px !important;
-  height: auto !important;
   font-size: var(--ik-t-read, 15px);
   color: var(--micor-paper);
-  box-shadow: none !important;
-  outline: none !important;
   transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
 }
-.micor-dash .micor-search-input:focus,
-.micor-dash .micor-search-input:focus-visible {
+/* The underline field's own edge, above every input rule of Obsidian's, a theme's and the large field's below:
+   :not(#micor-none) (no element has that id) gives these one id's weight, where they had !important. */
+.micor-dash .micor-search-input:not(#micor-none),
+.micor-dash .micor-search-input:not(#micor-none):hover,
+.micor-dash .micor-search-input:not(#micor-none):active {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ink-line-rest, var(--micor-hairline));
+  border-radius: 0;
+  padding: var(--size-4-2, 8px) 28px 10px 26px;
+  height: auto;
+  box-shadow: none;
+  outline: none;
+}
+.micor-dash .micor-search-input:not(#micor-none):focus,
+.micor-dash .micor-search-input:not(#micor-none):focus-visible {
   /* ICOR-70: the focus edge is the focus colour, never the marker, and in-flow fields carry no soft shadow (rule 18) */
-  border-bottom-color: var(--ik-focus, var(--background-modifier-border-focus)) !important;
-  box-shadow: none !important;
-  outline: none !important;
+  border-bottom-color: var(--ik-focus, var(--background-modifier-border-focus));
+  box-shadow: none;
+  outline: none;
 }
 .micor-search-input::placeholder { color: var(--micor-faint); opacity: 0.75; }
 .micor-dash .micor-search-clear {
-  all: unset;
+  appearance: unset;
+  box-sizing: unset;
+  margin: unset;
+  padding: unset;
+  border: unset;
+  corner-shape: unset;
+  background: unset;
+  box-shadow: unset;
+  outline: unset;
+  font: unset;
+  -webkit-app-region: unset;
+  animation: unset;
+  flex: unset;
+  letter-spacing: unset;
+  min-width: unset;
+  opacity: unset;
+  outline-offset: unset;
+  text-align: unset;
+  text-rendering: unset;
+  text-shadow: unset;
+  text-transform: unset;
+  transition: unset;
+  user-select: unset;
+  white-space: unset;
+  word-spacing: unset;
   position: absolute;
   right: 0;
   top: 50%;
@@ -550,7 +621,28 @@ body.theme-light .micor-room-row.has-type .micor-hit-kicker::before { background
 }
 .micor-billboard-actions { display: flex; flex-wrap: wrap; gap: 18px 14px; margin-top: 18px; align-items: center; }
 .micor-dash .micor-billboard-cta {
-  all: unset;
+  appearance: unset;
+  margin: unset;
+  corner-shape: unset;
+  box-shadow: unset;
+  outline: unset;
+  font: unset;
+  -webkit-app-region: unset;
+  animation: unset;
+  flex: unset;
+  justify-content: unset;
+  letter-spacing: unset;
+  min-width: unset;
+  opacity: unset;
+  outline-offset: unset;
+  text-align: unset;
+  text-rendering: unset;
+  text-shadow: unset;
+  text-transform: unset;
+  user-select: unset;
+  white-space: unset;
+  width: unset;
+  word-spacing: unset;
   height: 40px;
   padding: 0 22px;
   border-radius: var(--ink-radius-subtle, 10px);
@@ -805,7 +897,29 @@ body.theme-light .micor-room-row.has-type .micor-hit-kicker::before { background
 .micor-dash[data-ink-plugin] .micor-search-icon { left: 14px; }
 .micor-dash[data-ink-plugin] .micor-search-input,
 .micor-dash[data-ink-plugin] .micor-search-input:hover {
-  all: unset;
+  appearance: unset;
+  display: unset;
+  margin: unset;
+  border: unset;
+  corner-shape: unset;
+  outline: unset;
+  -webkit-app-region: unset;
+  align-items: unset;
+  animation: unset;
+  cursor: unset;
+  flex: unset;
+  justify-content: unset;
+  letter-spacing: unset;
+  min-width: unset;
+  opacity: unset;
+  outline-offset: unset;
+  text-align: unset;
+  text-rendering: unset;
+  text-shadow: unset;
+  text-transform: unset;
+  user-select: unset;
+  white-space: unset;
+  word-spacing: unset;
   box-sizing: border-box;
   width: 100%;
   height: 46px;
@@ -893,9 +1007,10 @@ body.theme-light .micor-room-row.has-type .micor-hit-kicker::before { background
 
 /* --------------------------------------------------- reduced motion ----- */
 @media (prefers-reduced-motion: reduce) {
-  .micor-dash *, .micor-explorer-footer * { animation: none !important; transition: none !important; }
-  .micor-masthead-stroke path,
-  .micor-billboard-stroke path { stroke-dashoffset: 0 !important; animation: none !important; }
+  /* :not(#micor-none): one id's weight, above every animated rule in the dashboard (they are classes), no !important */
+  .micor-dash *:not(#micor-none), .micor-explorer-footer *:not(#micor-none) { animation: none; transition: none; }
+  .micor-masthead-stroke path:not(#micor-none),
+  .micor-billboard-stroke path:not(#micor-none) { stroke-dashoffset: 0; animation: none; }
 }
 
 /* ================= shared pieces (from the v0.6 Your Loop page) ======= */
@@ -923,7 +1038,31 @@ body.theme-light .micor-room-row.has-type .micor-hit-kicker::before { background
 
 /* loop buttons */
 .micor-dash .micor-btn {
-  all: unset;
+  appearance: unset;
+  box-sizing: unset;
+  margin: unset;
+  border: unset;
+  corner-shape: unset;
+  background: unset;
+  box-shadow: unset;
+  outline: unset;
+  font: unset;
+  color: unset;
+  -webkit-app-region: unset;
+  animation: unset;
+  flex: unset;
+  height: unset;
+  justify-content: unset;
+  letter-spacing: unset;
+  min-width: unset;
+  opacity: unset;
+  outline-offset: unset;
+  text-rendering: unset;
+  text-shadow: unset;
+  text-transform: unset;
+  user-select: unset;
+  width: unset;
+  word-spacing: unset;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -1064,7 +1203,7 @@ body.theme-light .micor-dash button.micor-stage-folder.is-current { border-color
 
 /* reduced motion: final states for the loop instruments */
 @media (prefers-reduced-motion: reduce) {
-  .micor-sect { opacity: 1 !important; transform: none !important; }
+  .micor-sect:not(#micor-none) { opacity: 1; transform: none; }
   
   
   
@@ -1082,11 +1221,12 @@ body.theme-light .micor-dash button.micor-stage-folder.is-current { border-color
  * file controls" as a user toggle. When that toggle is on, Interface removes
  * body.icor-scaffold-chrome, and this rule must not fire - the user chose to
  * see Obsidian's own controls, including the "New note" button. */
-body.icor-scaffold-chrome .nav-buttons-container .clickable-icon[aria-label="New note"],
-body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-edit),
-body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-edit-3),
-body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-pen-box) {
-  display: none !important;
+body.icor-scaffold-chrome .nav-buttons-container .clickable-icon[aria-label="New note"]:not(#micor-none),
+body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-edit):not(#micor-none),
+body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-edit-3):not(#micor-none),
+body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-pen-box):not(#micor-none) {
+  /* :not(#micor-none): one id's weight over any class rule that shows the button, where this had !important */
+  display: none;
 }
 
 /* WHY AN ICON ARM SITS BESIDE THE ARIA ARM (Flint C-2, 2026-09-17).
@@ -1360,7 +1500,7 @@ body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-
 .ik-seg.ik-seg > [aria-selected="true"] .ik-seg__count, .ik-seg.ik-seg > [aria-checked="true"] .ik-seg__count, .ik-seg.ik-seg > [aria-pressed="true"] .ik-seg__count { color: var(--ik-text-2, var(--text-muted)); }
 /* icon-only: a square segment; the name is its aria-label (Obsidian shows it on hover) */
 .ik-seg.ik-seg > .ik-seg__opt--icon, .ik-seg.ik-seg.ik-seg--icons > * { padding: 0; width: calc(var(--ik-seg-h) - 2 * var(--ik-seg-pad)); }
-.ik-seg__opt--icon .ik-seg__label, .ik-seg--icons .ik-seg__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ik-seg__opt--icon .ik-seg__label, .ik-seg--icons .ik-seg__label { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; white-space: nowrap; }
 /* the small one, for a 28 px bar inside a panel head */
 .ik-seg.ik-seg.ik-seg--sm { --ik-seg-h: 28px; }
 .ik-seg.ik-seg.ik-seg--sm > * { padding: 0 var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); border-radius: var(--ik-r-chip, 6px); }
@@ -1565,7 +1705,7 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 /* INKLINE plugin kit: END */
 
 /* ICOR kit settings: BEGIN. Written by node kit/sync.mjs from ICOR Objects; never edit between BEGIN and END: change kit/settings.css in ICOR Objects, then sync. */
-/* ICOR kit 1.14.0, copied from icor-for-life-objects/kit by kit/sync.mjs. Do not edit this copy: change kit/ in ICOR Objects, then sync. */
+/* ICOR kit 1.15.0, copied from icor-for-life-objects/kit by kit/sync.mjs. Do not edit this copy: change kit/ in ICOR Objects, then sync. */
 /* ICOR kit 1.2.0: the settings page every ICOR for Life plugin draws (kit/settings.ts draws the parts), and the type
    badge (kit/index.ts typeBadge) every plugin draws the same way. It sits on
    INKLINE's plugin kit (ik-btn, ik-field, ik-key, ik-chip, ik-seg, ik-empty) and reads only its tokens, each with
@@ -1589,7 +1729,7 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 /* hidden means hidden (kit 1.1.2): the plugin kit gives .ik-btn.ik-btn, fields and chips a display of their own,
    which outranks the browser's [hidden] rule, so a reset button stayed beside its "Replace them?", and "↺ Default"
    showed on a folder that already was the default. Whatever the kit hides with the hidden attribute stays hidden.
-   The doubled [hidden] outranks every display the plugin kit and this file give (lint allows no !important).
+   The doubled [hidden] outranks every display the plugin kit and this file give (the lint allows no important flag).
    Kit 1.1.4: wherever it sits. A row the kit hides is also Obsidian's .setting-item, whose display: flex outranked
    the rule when the row was outside .ik-set (an empty row showed in Ink 1.18.0). Any element with an ik- class, and
    anything inside the page or the tab, hides at (0,4,0) or (0,3,0): above Obsidian's .setting-item and its
@@ -1767,13 +1907,12 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 /* ---------- links ------------------------------------------------------- */
 .ik-set-link {
   color: var(--ik-text, var(--text-normal));
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  transition: text-decoration-color var(--ik-quick, 140ms ease);
+  /* the line is a 1 px border, not text-decoration-color (kit 1.15.0: the directory's CSS lint) */
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  transition: border-color var(--ik-quick, 140ms ease);
 }
-.ik-set-link:hover { color: var(--ik-text, var(--text-normal)); text-decoration-color: currentColor; }
+.ik-set-link:hover { color: var(--ik-text, var(--text-normal)); border-bottom-color: currentColor; }
 .ik-set-link__out { display: inline-block; margin-left: var(--size-2-1, 2px); font-size: 11px; text-decoration: none; }
 
 /* ---------- the connection block ---------------------------------------- */
@@ -1920,7 +2059,7 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 .ik-set-hotkey__clear svg { width: 14px; height: 14px; }
 .ik-set-hotkey__msg { font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
 .ik-set-hotkey__msg:empty { display: none; }
-.ik-set-hotkey-wrap:has(.ik-set-hotkey.is-bad) .ik-set-hotkey__msg { color: var(--ik-bad, var(--text-error)); }
+.ik-set-hotkey-wrap.is-bad .ik-set-hotkey__msg { color: var(--ik-bad, var(--text-error)); }
 
 /* the day picker */
 .ik-set-days { display: inline-flex; gap: var(--size-4-1, 4px); }
@@ -2025,8 +2164,7 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
   justify-content: flex-end;
   align-items: center;
   align-content: flex-start;
-  column-gap: var(--size-4-3, 12px);
-  row-gap: var(--size-4-2, 8px);
+  gap: var(--size-4-2, 8px) var(--size-4-3, 12px);
   box-sizing: border-box;
   min-width: 0;
   max-height: 18px;
@@ -2341,7 +2479,7 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 .ids-row.is-twin { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-focus)); }
 .ids-note { margin: var(--size-2-3, 6px) 0; padding: 0 var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
 .ids-note code { font: 500 11.5px/16px var(--font-monospace); padding: 0 var(--size-4-1, 4px); border-radius: 4px; background: var(--ik-fill, var(--background-modifier-hover)); color: var(--ik-text, var(--text-normal)); }
-.ids-link.ids-link { padding: 0; border: 0; background: none; box-shadow: none; height: auto; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); text-decoration: underline; text-decoration-color: var(--ik-border-2, var(--background-modifier-border-focus)); text-underline-offset: 3px; cursor: pointer; }
+.ids-link.ids-link { padding: 0; border: 0; background: none; box-shadow: none; height: auto; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); border-bottom: 1px solid var(--ik-border-2, var(--background-modifier-border-focus)); text-decoration: none; cursor: pointer; }
 .ids-menu { position: absolute; left: 12px; right: 12px; z-index: 50; display: flex; flex-direction: column; gap: var(--size-2-1, 2px); padding: var(--size-2-3, 6px); border-radius: var(--ik-r-md, 10px); background: var(--ik-float-bg, var(--background-secondary)); box-shadow: var(--ik-float-sm, var(--shadow-s)); animation: ids-in var(--ik-quick, 140ms ease); }
 .ids-menu__label { padding: var(--size-4-1, 4px) var(--size-4-2, 8px) var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ids-menu__item { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 var(--size-4-2, 8px); border-radius: var(--ik-r-xs, 6px); outline: none; cursor: default; white-space: nowrap; }
@@ -2391,7 +2529,7 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 .icor-context__failed { display: flex; align-items: center; gap: var(--size-2-3, 6px); padding: var(--size-4-2, 8px); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
 .icor-context__foot.icor-context__foot { flex: none; max-height: 36px; padding: 9px var(--size-4-3, 12px); margin: 0; }
 .icor-context__foot[hidden] { display: none; }
-.icor-context__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icor-context__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; opacity: 0; white-space: nowrap; }
 .icor-context__empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--size-4-2, 8px); margin: var(--size-4-6, 24px) var(--size-4-1, 4px) 0; padding: var(--size-4-3, 12px); }
 .icor-context__empty-icon { display: inline-flex; color: var(--ik-text-3, var(--text-faint)); }
 .icor-context__empty-icon svg { width: 22px; height: 22px; }
@@ -2451,7 +2589,7 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 .ik-set .ik-set-row__sub { margin-top: var(--size-4-1, 4px); }
 .ik-set-list__main, .ik-set-connect__who { gap: var(--size-4-1, 4px); }
 .ik-set-connect__head > .ik-set-connect__logo { align-self: flex-start; margin-top: -1px; }
-.ik-set-list__row:has(.ik-set-list__sub) > .ik-set-list__icon { align-self: flex-start; margin-top: 5px; }
+.ik-set-list__row.has-sub > .ik-set-list__icon { align-self: flex-start; margin-top: 5px; }
 /* kit 1.10.1: the Advanced fold's title and its line, 4 px apart like every name and its line */
 .ik-set-advanced__title + .ik-set-advanced__sub { margin-top: var(--size-4-1, 4px); }
 

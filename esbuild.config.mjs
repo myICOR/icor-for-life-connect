@@ -8,8 +8,11 @@
  *
  *   1. src/main.js's opening comment (the plugin's overview), then 'use strict';
  *   2. THE ICOR KIT, between "ICOR kit: BEGIN" and "ICOR kit: END", exactly as ICOR Objects'
- *      `node kit/sync.mjs <this repo>` wrote it into main.js. The build keeps that block from the main.js it
- *      replaces, so every module can use `IcorKit`; it never makes or edits it. To take a new kit: sync, then build.
+ *      `node kit/sync.mjs <this repo>` writes it, taken from src/icor-kit.js, so every module can use `IcorKit`. The
+ *      build never makes or edits the kit, and needs no main.js: a clean checkout (npm ci, then npm run build, which is
+ *      what the community directory's build verification runs) makes the same main.js from the repository's own
+ *      files. To take a new kit: sync, then build; a kit the sync wrote into main.js is taken over into
+ *      src/icor-kit.js by the build.
  *
  * Everything Obsidian, Electron or Node gives the plugin at runtime stays outside: `obsidian`, `electron`,
  * `@codemirror/*`, `@lezer/*` and Node's own modules (the sign-in requires http, child_process and electron inside
@@ -33,21 +36,40 @@ const repo = dirname(fileURLToPath(import.meta.url));
 const MAIN = resolve(repo, 'main.js');
 const KIT_BLOCK = /\/\* ICOR kit: BEGIN[^\n]*\*\/\n[\s\S]*?\/\* ICOR kit: END \*\//;
 
-/** The ICOR kit as main.js carries it (the block kit/sync.mjs wrote). Throws when main.js has none. */
-export function kitBlock(main = existsSync(MAIN) ? readFileSync(MAIN, 'utf8') : '') {
-  const m = KIT_BLOCK.exec(main);
-  if (!m) throw new Error("main.js has no ICOR kit: run node <ICOR Objects>/kit/sync.mjs <this repo> (it puts the kit after 'use strict'), then build again");
+const KIT = resolve(repo, 'src', 'icor-kit.js');
+const kitVersionOf = (block) => (/ICOR kit (\d+)\.(\d+)\.(\d+),/.exec(block) || []).slice(1).map(Number);
+const newer = (a, b) => { for (let i = 0; i < 3; i += 1) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
+
+/** The ICOR kit as src/icor-kit.js holds it (the block kit/sync.mjs writes). Throws when there is none. */
+export function kitBlock(text = existsSync(KIT) ? readFileSync(KIT, 'utf8') : '') {
+  const m = KIT_BLOCK.exec(text);
+  if (!m) throw new Error('src/icor-kit.js has no ICOR kit: run node <ICOR Objects>/kit/sync.mjs <this repo>, then build again');
   return m[0];
 }
 
-/** What goes in front of the bundle: the overview, 'use strict', the kit. */
-export function banner(main) {
-  const overview = /^\/\*[\s\S]*?\*\//.exec(readFileSync(resolve(repo, 'src', 'main.js'), 'utf8'));
-  if (!overview) throw new Error('src/main.js has no opening comment (the overview main.js starts with)');
-  return `${overview[0]}\n\n'use strict';\n\n${kitBlock(main)}\n`;
+/** The kit block of a main.js that kit/sync.mjs wrote a newer kit into than src/icor-kit.js holds, or null. A main.js
+ *  with the same kit, an older one or none (a clean checkout without main.js) never counts. */
+export function syncedKit(main = existsSync(MAIN) ? readFileSync(MAIN, 'utf8') : '') {
+  const m = KIT_BLOCK.exec(main);
+  return m && newer(kitVersionOf(m[0]), kitVersionOf(kitBlock())) ? m[0] : null;
 }
 
-export const options = (main) => ({
+/** Takes a kit synced into main.js over into src/icor-kit.js, as it is; the version taken, or null. */
+function takeSyncedKit() {
+  const block = syncedKit();
+  if (!block) return null;
+  writeFileSync(KIT, readFileSync(KIT, 'utf8').replace(KIT_BLOCK, () => block));
+  return kitVersionOf(block).join('.');
+}
+
+/** What goes in front of the bundle: the overview, 'use strict', the kit. */
+export function banner() {
+  const overview = /^\/\*[\s\S]*?\*\//.exec(readFileSync(resolve(repo, 'src', 'main.js'), 'utf8'));
+  if (!overview) throw new Error('src/main.js has no opening comment (the overview main.js starts with)');
+  return `${overview[0]}\n\n'use strict';\n\n${kitBlock()}\n`;
+}
+
+export const options = () => ({
   absWorkingDir: repo,
   entryPoints: ['src/main.js'],
   bundle: true,
@@ -61,13 +83,13 @@ export const options = (main) => ({
   treeShaking: true,
   minify: false,
   sourcemap: false,
-  banner: { js: banner(main) },
+  banner: { js: banner() },
   external: ['obsidian', 'electron', '@codemirror/*', '@lezer/*', ...builtinModules, ...builtinModules.map((m) => `node:${m}`)],
 });
 
 /** main.js as src/ builds it (a string; nothing written). `plugins` lets a test swap a module's text in memory. */
-export async function bundle({ main, plugins = [] } = {}) {
-  const r = await esbuild.build({ ...options(main), write: false, plugins });
+export async function bundle({ plugins = [] } = {}) {
+  const r = await esbuild.build({ ...options(), write: false, plugins });
   return r.outputFiles[0].text;
 }
 
@@ -77,17 +99,21 @@ if (isMain) {
   const mode = process.argv[2];
   try {
     if (mode === '--check') {
-      const now = readFileSync(MAIN, 'utf8');
+      const synced = syncedKit();
+      if (synced) { console.error(`FAIL main.js carries ICOR kit ${kitVersionOf(synced).join('.')}, newer than src/icor-kit.js: run npm run build (it takes the kit over)`); process.exit(1); }
+      const now = existsSync(MAIN) ? readFileSync(MAIN, 'utf8') : '';
       if ((await bundle()) !== now) { console.error('FAIL main.js is not what src/ builds: run npm run build'); process.exit(1); }
       console.log('OK main.js is what src/ builds');
     } else if (mode === 'production') {
+      const took = takeSyncedKit();
+      if (took) console.log(`OK took ICOR kit ${took} from main.js into src/icor-kit.js`);
       const out = await bundle();
       writeFileSync(MAIN, out);
       console.log(`OK main.js (${out.length} bytes) from src/`);
     } else if (mode === 'dev') {
-      /* A full build on each change, so a kit synced into main.js meanwhile is kept, never overwritten. */
+      /* A full build on each change; a kit synced into main.js meanwhile is taken over into src/icor-kit.js first. */
       let timer = null;
-      const again = () => bundle().then((out) => { writeFileSync(MAIN, out); console.log(`OK main.js (${out.length} bytes)`); }, (e) => console.error(`FAIL ${e.message}`));
+      const again = () => Promise.resolve().then(takeSyncedKit).then(() => bundle()).then((out) => { writeFileSync(MAIN, out); console.log(`OK main.js (${out.length} bytes)`); }, (e) => console.error(`FAIL ${e.message}`));
       watch(resolve(repo, 'src'), { recursive: true }, () => { clearTimeout(timer); timer = setTimeout(again, 100); });
       await again();
       console.log('watching src/');
