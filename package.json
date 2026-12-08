@@ -1,9 +1,26 @@
 {
   "name": "icor-for-life-connect",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
+  "description": "Bring your myICOR account into your vault, with ICOR Journey dashboards, knowledge-base search and your reflections synced as notes you own. Part of the ICOR for Life suite. Works best with the free ICOR for Life folder from myicor.com.",
+  "author": "Paperless Movement S.L.",
+  "license": "PolyForm-Shield-1.0.0",
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs dev",
+    "lint": "eslint src test esbuild.config.mjs eslint.config.mjs package.json",
+    "test": "node --test test/*.test.mjs",
+    "gate": "node esbuild.config.mjs --check && npm run lint && npm test"
   },
-  "license": "PolyForm-Shield-1.0.0"
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@eslint/json": "^2.1.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-obsidianmd": "^0.4.2",
+    "globals": "^17.15.0",
+    "obsidian": "^1.16.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
 }

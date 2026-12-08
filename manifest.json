@@ -1,10 +1,10 @@
 {
   "id": "icor-for-life-connect",
   "name": "ICOR Connect",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "minAppVersion": "1.11.4",
-  "description": "Bring your app.myicor.com account into your vault: ICOR Journey and Growth Assignment dashboards, knowledge-base search, reflections synced as notes you own, and myICOR context for Claude sessions. Part of the ICOR for Life suite.",
-  "author": "myICOR",
+  "description": "Bring your myICOR account into your vault, with ICOR Journey dashboards, knowledge-base search and your reflections synced as notes you own. Part of the ICOR for Life suite. Works best with the free ICOR for Life folder from myicor.com.",
+  "author": "Paperless Movement S.L.",
   "authorUrl": "https://myicor.com",
   "isDesktopOnly": false
 }

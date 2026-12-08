@@ -52,17 +52,23 @@
 }
 
 /* ------------------------------------------------ folder tree button ---- */
+/* 1.4.4 (5 Dec: "pixel perfect … same for the connecter plugin"): the band on the folder tree's grid. Its 10 px
+   inset plus the row's 10 px put the mark where the folder icons stand (20 px in), as wide as an icon (16 px), and the
+   word where the folder names start (the icon's 10 px gap); the rows are the tree's 30 px (44 px on touch); the band
+   has the same 8 px above and below, and one line, on top, in the same hairline as the header lines and the row under it. */
 .micor-explorer-footer {
   flex: 0 0 auto;
   margin-top: auto;
-  padding: 8px 10px 10px;
-  border-top: 1px solid var(--ink-hairline, var(--background-modifier-border));
+  padding: var(--size-4-2, 8px) 10px;
+  border-top: 1px solid var(--ink-hairline-subtle, var(--ink-hairline, var(--background-modifier-border)));
 }
 .micor-explorer-button {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 10px;
+  gap: 10px;
+  min-height: 30px;
+  padding: 0 10px;
   border-radius: var(--ink-radius-subtle, 10px);
   cursor: pointer;
   color: var(--ink-paper-dim, var(--text-muted));
@@ -72,40 +78,61 @@
   background-color: var(--background-modifier-hover);
   color: var(--ink-paper, var(--text-normal));
 }
-.micor-explorer-mark { display: flex; width: 30px; color: var(--ink-marker, #ff5a2d); }
-.micor-explorer-mark svg { width: 100%; height: auto; }
+/* The row is in every view, so it carries no marker (INKLINER, 2 Dec 2026): the myICOR mark is the text colour at 45%,
+   in both themes, and lifts to 70% with the label on hover. The Connect view's own large mark keeps the marker. */
+.micor-explorer-mark {
+  display: flex;
+  flex: none;
+  width: 16px;
+  color: color-mix(in srgb, var(--ink-paper, var(--text-normal)) 45%, transparent);
+  transition: color 140ms ease;
+}
+.micor-explorer-button:hover .micor-explorer-mark { color: color-mix(in srgb, var(--ink-paper, var(--text-normal)) 70%, transparent); }
+.micor-explorer-mark svg { display: block; width: 100%; height: auto; overflow: visible; }
 .micor-explorer-label {
   font-family: var(--ink-font-display, var(--font-interface));
   font-weight: 600;
   font-size: 0.95em;
   letter-spacing: 0.01em;
 }
+/* Neutral (INKLINER): a hollow ring signed out, a filled dot signed in, both the text colour at 45%. Only a sign-in
+   myICOR refused (.is-expired) shows the marker: one small dot, the one thing in the row that needs the member. */
 .micor-explorer-dot {
-  margin-left: 6px;
+  box-sizing: border-box;
+  margin-left: var(--size-2-3, 6px);
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--ink-paper-faint, var(--text-faint));
-  opacity: 0.5;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ink-paper, var(--text-normal)) 45%, transparent);
 }
 .micor-explorer-dot.is-connected {
-  background: var(--ink-success-dot, #7d9a7f);
-  opacity: 1;
+  background: color-mix(in srgb, var(--ink-paper, var(--text-normal)) 45%, transparent);
+  border-color: transparent;
 }
+.micor-explorer-dot.is-expired {
+  background: var(--ink-marker, #ff5a2d);
+  border-color: transparent;
+}
+/* Folded, the pages are hidden, not only clipped to no height (1.4.4): nothing a screen reader or a check can reach, and
+   they hide after the 200 ms fold, so the fold still slides. */
 .micor-nav {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 200ms ease;
+  visibility: hidden;
+  transition: max-height 200ms ease, visibility 0s linear 200ms;
 }
-.micor-explorer-footer.is-open .micor-nav { max-height: 240px; }
+.micor-explorer-footer.is-open .micor-nav { max-height: 240px; visibility: visible; transition: max-height 200ms ease, visibility 0s; }
 .micor-nav-inner { min-height: 0; }
-.micor-explorer-footer.is-open .micor-nav-inner { padding-bottom: 6px; }
+.micor-explorer-footer.is-open .micor-nav-inner { padding-bottom: var(--size-2-3, 6px); }
 .micor-nav-item {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 6px 10px;
-  margin: 0 0 2px;
+  gap: 10px;
+  min-height: 30px;
+  padding: 0 10px;
+  margin: 0;
   border-radius: var(--ink-radius-subtle, 10px);
   cursor: pointer;
   color: var(--ink-paper-dim, var(--text-muted));
@@ -117,7 +144,9 @@
   color: var(--ink-paper, var(--text-normal));
 }
 .micor-nav-icon { display: flex; color: var(--ink-paper-faint, var(--text-faint)); flex: 0 0 auto; }
-.micor-nav-icon svg { width: 15px; height: 15px; }
+.micor-nav-icon svg { width: 16px; height: 16px; }
+body.is-mobile .micor-explorer-button, body.is-mobile .micor-nav-item { min-height: var(--ik-touch, 44px); }
+@media (pointer: coarse) { .micor-explorer-button, .micor-nav-item { min-height: var(--ik-touch, 44px); } }
 .micor-explorer-chevron {
   display: flex;
   margin-left: auto;
@@ -138,8 +167,8 @@
 .micor-top-btn {
   align-self: center;
   color: var(--ink-paper-faint, var(--text-faint));
-  padding: 4px;
-  margin-right: 2px;
+  padding: var(--size-4-1, 4px);
+  margin-right: var(--size-2-1, 2px);
 }
 .micor-top-btn:hover { color: var(--ink-paper, var(--text-normal)); }
 
@@ -150,16 +179,16 @@
 .micor-top {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--size-4-4, 16px);
   max-width: 72rem;
   margin: 0 auto;
-  padding: 14px 24px 0;
+  padding: 14px var(--size-4-6, 24px) 0;
 }
 .micor-top-brand { display: flex; align-items: center; gap: 10px; flex: none; }
 .micor-top-mark { display: flex; width: 30px; color: var(--micor-marker); }
 .micor-top-mark svg { width: 100%; height: auto; }
 .micor-top-name { font: 600 15px/1 var(--micor-head); letter-spacing: -0.01em; color: var(--micor-paper); }
-.micor-pages { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.micor-pages { display: flex; gap: var(--size-2-1, 2px); min-width: 0; overflow-x: auto; scrollbar-width: none; flex: 1; }
 .micor-pages::-webkit-scrollbar { display: none; }
 .micor-dash .micor-pages-item, .micor-dash .micor-iconbtn {
   display: inline-flex;
@@ -181,10 +210,10 @@
 }
 .micor-dash .micor-pages-item:hover, .micor-dash .micor-iconbtn:hover { background: var(--micor-fill); color: var(--micor-paper); }
 .micor-dash .micor-pages-item.is-active { background: var(--micor-fill-2); color: var(--micor-paper); }
-.micor-dash .micor-pages-item:focus-visible, .micor-dash .micor-iconbtn:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: 1px; }
+.micor-dash .micor-pages-item:focus-visible, .micor-dash .micor-iconbtn:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: 1px; }
 .micor-pages-icon { display: flex; }
 .micor-pages-icon svg, .micor-dash .micor-iconbtn svg { width: 15px; height: 15px; }
-.micor-top-actions { display: flex; gap: 2px; flex: none; }
+.micor-top-actions { display: flex; gap: var(--size-2-1, 2px); flex: none; }
 .micor-dash .micor-iconbtn { width: 32px; padding: 0; }
 @container micor (max-width: 720px) { .micor-pages-label { display: none; } .micor-dash .micor-pages-item { width: 34px; padding: 0; } .micor-top-name { display: none; } }
 
@@ -194,12 +223,12 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px 24px;
-  padding: 30px 0 4px;
+  gap: 14px var(--size-4-6, 24px);
+  padding: 30px 0 var(--size-4-1, 4px);
 }
 .micor-pagehead-words { min-width: 0; }
 .micor-eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 var(--size-4-2, 8px);
   font: 600 11px/1 var(--micor-body);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -212,7 +241,7 @@
   color: var(--micor-paper);
 }
 .micor-pagehead-actions { display: flex; min-width: 0; max-width: 100%; }
-.micor-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 14px; }
+.micor-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--size-2-3, 6px) var(--size-4-3, 12px); margin-bottom: 14px; }
 .micor-dash .micor-section-head h2 { margin: 0; font: 600 19px/1.2 var(--micor-head); letter-spacing: -0.02em; color: var(--micor-paper); }
 .micor-small { font: 400 13px/1.3 var(--micor-body); color: var(--micor-faint); }
 .micor-dash .micor-link {
@@ -232,13 +261,13 @@
 .micor-masthead {
   max-width: 62rem;
   margin: 0 auto;
-  padding: 22px 24px 6px;
+  padding: 22px var(--size-4-6, 24px) var(--size-2-3, 6px);
 }
 .micor-masthead-kicker {
   font-size: 11px;
   letter-spacing: 0.14em;
   color: var(--micor-faint);
-  margin-bottom: 12px;
+  margin-bottom: var(--size-4-3, 12px);
 }
 .micor-masthead-title {
   font-family: var(--micor-display);
@@ -255,7 +284,7 @@
   font-weight: 400;
   letter-spacing: 0;
   color: var(--micor-faint);
-  margin-left: 12px;
+  margin-left: var(--size-4-3, 12px);
   white-space: nowrap;
 }
 .micor-masthead-stroke, .micor-billboard-stroke {
@@ -263,7 +292,7 @@
   height: 9px;
   margin-top: 10px;
   overflow: visible;
-  color: var(--micor-marker);
+  color: var(--micor-hairline);   /* calm (INKLINER, 2 Dec 2026): a pencil line, not the marker */
 }
 .micor-masthead-stroke svg, .micor-billboard-stroke svg {
   width: 100%; height: 100%; overflow: visible; display: block;
@@ -283,13 +312,13 @@
 .micor-page {
   max-width: 62rem;
   margin: 0 auto;
-  padding: 8px 24px 8px;
+  padding: var(--size-4-2, 8px) var(--size-4-6, 24px) var(--size-4-2, 8px);
 }
 .micor-dash .micor-page--home, .micor-dash .micor-page--search, .micor-dash .micor-page--latest,
 .micor-dash .micor-page--announcements { max-width: 72rem; padding-bottom: 40px; }
 .micor-page-body { padding-top: 18px; }
 @container micor (max-width: 540px) {
-  .micor-top, .micor-masthead, .micor-page, .micor-footer { padding-left: 16px; padding-right: 16px; }
+  .micor-top, .micor-masthead, .micor-page, .micor-footer { padding-left: var(--size-4-4, 16px); padding-right: var(--size-4-4, 16px); }
 }
 
 /* ------------------------------------------------ uncarded sections ----- */
@@ -300,7 +329,7 @@
   font-family: var(--micor-hand);
   font-size: var(--ink-text-hand-sm, 22px);
   color: var(--micor-faint);
-  margin-top: 2px;
+  margin-top: var(--size-2-1, 2px);
 }
 
 /* --------------------------------------------------------- courses ------ */
@@ -308,7 +337,7 @@
 .micor-chip {
   font-size: 11px;
   letter-spacing: 0.08em;
-  padding: 4px 10px;
+  padding: var(--size-4-1, 4px) 10px;
   border: 1px solid var(--micor-hairline-subtle);
   border-radius: var(--ink-radius-subtle, 10px);
   background: transparent;
@@ -336,11 +365,11 @@
   transition: color 160ms ease-out, border-color 160ms ease-out;
 }
 .micor-dash .micor-quiet-btn:hover { color: var(--micor-paper); border-color: var(--ink-hairline-emphasis, var(--micor-hairline)); }
-.micor-dash .micor-quiet-btn:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: 2px; }
+.micor-dash .micor-quiet-btn:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: 2px; }
 .micor-dash .micor-quiet-btn[disabled] { opacity: 0.6; cursor: default; }
 
 /* ------------------------------------------------ the underline field --- */
-.micor-search { max-width: 40rem; padding: 4px 0 8px; }
+.micor-search { max-width: 40rem; padding: var(--size-4-1, 4px) 0 var(--size-4-2, 8px); }
 .micor-search-line { position: relative; }
 .micor-search-icon {
   position: absolute;
@@ -361,9 +390,9 @@
   border: none !important;
   border-bottom: 1px solid var(--ink-line-rest, var(--micor-hairline)) !important;
   border-radius: 0 !important;
-  padding: 8px 28px 10px 26px !important;
+  padding: var(--size-4-2, 8px) 28px 10px 26px !important;
   height: auto !important;
-  font-size: 15px;
+  font-size: var(--ik-t-read, 15px);
   color: var(--micor-paper);
   box-shadow: none !important;
   outline: none !important;
@@ -371,8 +400,9 @@
 }
 .micor-dash .micor-search-input:focus,
 .micor-dash .micor-search-input:focus-visible {
-  border-bottom-color: var(--micor-marker) !important;
-  box-shadow: 0 7px 12px -9px color-mix(in oklab, var(--micor-marker) 55%, transparent) !important;
+  /* ICOR-70: the focus edge is the focus colour, never the marker, and in-flow fields carry no soft shadow (rule 18) */
+  border-bottom-color: var(--ik-focus, var(--background-modifier-border-focus)) !important;
+  box-shadow: none !important;
   outline: none !important;
 }
 .micor-search-input::placeholder { color: var(--micor-faint); opacity: 0.75; }
@@ -401,12 +431,24 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 14px 4px;
+  padding: 14px var(--size-4-1, 4px);
   border-bottom: 1px solid var(--micor-hairline-subtle);
 }
 .micor-hit:last-child { border-bottom: none; }
 .micor-hit.is-clickable { cursor: pointer; }
 .micor-hit-kicker { font-size: 10.5px; letter-spacing: 0.12em; color: var(--micor-faint); }
+/* a note's type colour, from the schema (1.2.0): a dot before its kicker */
+.micor-room-row.has-type .micor-hit-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--micor-type);
+}
+body.theme-light .micor-room-row.has-type .micor-hit-kicker::before { background: var(--micor-type-text, var(--micor-type)); }
 .micor-hit-title {
   font-size: 14.5px;
   font-weight: 560;
@@ -418,9 +460,9 @@
   display: block;
   height: 2px;
   width: 26px;
-  margin-top: 6px;
+  margin-top: var(--size-2-3, 6px);
   border-radius: 999px;
-  background: var(--micor-marker);
+  background: var(--micor-faint);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 240ms var(--micor-ease);
@@ -438,7 +480,7 @@
   .micor-hit.is-clickable:hover { background: var(--micor-wash); }
   .micor-hit.is-clickable:hover .micor-hit-title::after { transform: scaleX(1); }
 }
-.micor-hit:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: -2px; border-radius: 10px; }
+.micor-hit:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: -2px; border-radius: var(--ik-r-btn, 10px); }
 
 /* -------------------------------------------------------- open tiles ---- */
 
@@ -468,7 +510,7 @@
 }
 
 /* ----------------------------------------------------- billboard hero --- */
-.micor-billboard { padding: 20px 0 8px; margin-bottom: 28px; display: flex; flex-direction: column; gap: 16px; }
+.micor-billboard { padding: var(--size-4-5, 20px) 0 var(--size-4-2, 8px); margin-bottom: 28px; display: flex; flex-direction: column; gap: var(--size-4-4, 16px); }
 .micor-billboard-cover { order: 1; }
 .micor-billboard-content { order: 2; }
 @container micor (min-width: 540px) {
@@ -485,11 +527,11 @@
 .micor-billboard-title {
   font-family: var(--micor-display);
   font-weight: 640;
-  font-size: clamp(22px, 5.5cqw, 34px);
+  font-size: clamp(var(--ik-t-title, 22px), 5.5cqw, 34px);
   line-height: 1.08;
   letter-spacing: -0.018em;
   color: var(--micor-paper);
-  margin: 8px 0 0;
+  margin: var(--size-4-2, 8px) 0 0;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -511,19 +553,21 @@
   all: unset;
   height: 40px;
   padding: 0 22px;
-  border-radius: var(--ink-radius-pill, 999px);
-  background: var(--ink-marker-fill, #ff5a2d);
-  color: var(--ink-on-marker, #180e08);
+  border-radius: var(--ink-radius-subtle, 10px);
+  box-sizing: border-box;
+  border: 1px solid var(--micor-hairline);
+  background: var(--micor-surface);
+  color: var(--micor-paper);
   font-family: var(--micor-display);
   font-weight: 600;
   font-size: 14px;
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-  transition: background-color 160ms ease-out;
+  transition: border-color 140ms ease-out;
 }
-.micor-dash .micor-billboard-cta:hover { background: var(--ink-marker-fill-hover, #ff7248); }
-.micor-dash .micor-billboard-cta:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: 2px; }
+.micor-dash .micor-billboard-cta:hover { border-color: var(--micor-faint); }
+.micor-dash .micor-billboard-cta:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: 2px; }
 .micor-billboard-meta {
   font-family: var(--micor-mono);
   font-size: 10.5px;
@@ -536,9 +580,9 @@
 .micor-ann-list { display: block; }
 .micor-ann-row {
   display: flex;
-  gap: 16px;
+  gap: var(--size-4-4, 16px);
   align-items: flex-start;
-  padding: 16px 4px;
+  padding: var(--size-4-4, 16px) var(--size-4-1, 4px);
   border-bottom: 1px solid var(--micor-hairline-subtle);
   cursor: pointer;
 }
@@ -559,7 +603,7 @@
 /* ------------------------------------------------ skeletons + empty ----- */
 .micor-skeleton { animation: micor-pulse 1.6s ease-in-out infinite; }
 @keyframes micor-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-.micor-skeleton-row { padding: 14px 4px; display: flex; flex-direction: column; gap: 8px; }
+.micor-skeleton-row { padding: 14px var(--size-4-1, 4px); display: flex; flex-direction: column; gap: var(--size-4-2, 8px); }
 .micor-track { background: var(--micor-track); border-radius: 999px; }
 .micor-track-kicker { height: 10px; width: 40%; max-width: 160px; }
 .micor-track-title { height: 14px; width: 70%; max-width: 420px; }
@@ -568,8 +612,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 28px 4px;
+  gap: var(--size-4-2, 8px);
+  padding: 28px var(--size-4-1, 4px);
 }
 .micor-blank-icon { display: flex; color: var(--micor-faint); }
 .micor-blank-icon svg { width: 26px; height: 26px; }
@@ -578,7 +622,7 @@
 
 /* ------------------------------------------------------------ footer ---- */
 .micor-footer {
-  padding: 8px 24px 24px;
+  padding: var(--size-4-2, 8px) var(--size-4-6, 24px) var(--size-4-6, 24px);
   max-width: 62rem;
   margin: 0 auto;
   color: var(--micor-faint);
@@ -592,7 +636,7 @@
    in Obsidian a light behind the view reads as a stain, not a place. A place shows itself on its own card. */
 .micor-home { display: grid; gap: 40px; padding-top: 22px; }
 .micor-home-sect { min-width: 0; }
-.micor-grid { display: grid; gap: 16px; }
+.micor-grid { display: grid; gap: var(--size-4-4, 16px); }
 .micor-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .micor-grid--places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .micor-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -604,12 +648,12 @@
 .micor-dash .micor-upnext {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--size-4-3, 12px);
   max-width: 100%;
   min-width: 0;
   height: auto;
   margin: 0;
-  padding: 8px 14px 8px 12px;
+  padding: var(--size-4-2, 8px) 14px var(--size-4-2, 8px) var(--size-4-3, 12px);
   border: 0;
   border-radius: 999px;
   background: var(--micor-surface-1);
@@ -619,8 +663,8 @@
   transition: background-color 120ms ease;
 }
 .micor-dash .micor-upnext:hover { background: var(--micor-fill); }
-.micor-dash .micor-upnext:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: 2px; }
-.micor-upnext-tag { display: inline-flex; align-items: center; gap: 6px; flex: none; font: 600 11px/1 var(--micor-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--micor-marker); }
+.micor-dash .micor-upnext:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: 2px; }
+.micor-upnext-tag { display: inline-flex; align-items: center; gap: var(--size-2-3, 6px); flex: none; font: 600 11px/1 var(--micor-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--micor-marker); }
 .micor-upnext-tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--micor-marker); }
 .micor-upnext-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14.5px/1.2 var(--micor-body); }
 .micor-upnext-sub { flex: none; font: 400 13px/1.2 var(--micor-body); color: var(--micor-faint); }
@@ -633,7 +677,7 @@
 .micor-dash .micor-libcard {
   display: grid;
   align-content: start;
-  gap: 12px;
+  gap: var(--size-4-3, 12px);
   height: auto;
   margin: 0;
   padding: 0;
@@ -647,14 +691,14 @@
 }
 .micor-libcard-media {
   aspect-ratio: 16 / 9;
-  border-radius: 14px;
+  border-radius: var(--ik-r-card, 14px);
   overflow: hidden;
   background: var(--micor-fill);
   box-shadow: inset 0 0 0 1px var(--micor-outline);
 }
 .micor-libcard-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--micor-ease); }
 .micor-dash .micor-libcard:hover .micor-libcard-media img { transform: scale(1.025); }
-.micor-dash .micor-libcard:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: 4px; border-radius: 14px; }
+.micor-dash .micor-libcard:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: 4px; border-radius: var(--ik-r-card, 14px); }
 .micor-libcard-words { display: grid; gap: 5px; }
 .micor-libcard-title { font: 600 15.5px/1.3 var(--micor-head); letter-spacing: -0.012em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .micor-libcard-sub { font: 400 13px/1.3 var(--micor-body); color: var(--micor-faint); }
@@ -688,7 +732,7 @@
 }
 .micor-dash .micor-placecard:hover { transform: translateY(-2px); }
 .micor-dash .micor-placecard:active { transform: translateY(1px); }
-.micor-dash .micor-placecard:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: 3px; }
+.micor-dash .micor-placecard:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: 3px; }
 .micor-placecard[data-place="kickstart"] { --micor-glow: color-mix(in srgb, var(--micor-glow-start) 70%, #7F8896); }
 .micor-placecard[data-place="journey"] { --micor-glow: var(--micor-glow-input); }
 .micor-placecard[data-place="teams"] { --micor-glow: var(--micor-glow-teams); }
@@ -704,8 +748,8 @@
 .micor-placecard-meter small { font: 500 12.5px/1.35 var(--micor-body); color: color-mix(in srgb, var(--micor-on-ink) 72%, transparent); }
 .micor-meter { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--micor-on-ink) 16%, transparent); overflow: hidden; }
 .micor-meter-fill { display: block; height: 100%; width: calc(var(--micor-p, 0) * 100%); min-width: 0; border-radius: 3px; background: var(--micor-glow); }
-.micor-placecard-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 13.5px/1 var(--micor-body); color: color-mix(in srgb, var(--micor-on-ink) 76%, transparent); }
-.micor-placecard-open { display: inline-flex; align-items: center; gap: 6px; }
+.micor-placecard-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-3, 12px); font: 500 13.5px/1 var(--micor-body); color: color-mix(in srgb, var(--micor-on-ink) 76%, transparent); }
+.micor-placecard-open { display: inline-flex; align-items: center; gap: var(--size-2-3, 6px); }
 .micor-placecard-arrow { display: flex; }
 .micor-placecard-arrow svg { width: 15px; height: 15px; }
 .micor-dash .micor-chip--place {
@@ -726,12 +770,12 @@
 }
 
 /* a list and its rows (INKLINE .ik-list, .ik-row): one surface with one edge; rows divided by a rule, never boxed */
-.micor-list { border-radius: 16px; background: var(--micor-surface-1); box-shadow: inset 0 0 0 1px var(--micor-outline); overflow: hidden; }
-.micor-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; color: var(--micor-paper); }
+.micor-list { border-radius: var(--ik-r-window, 16px); background: var(--micor-surface-1); box-shadow: inset 0 0 0 1px var(--micor-outline); overflow: hidden; }
+.micor-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px var(--size-4-4, 16px); color: var(--micor-paper); }
 .micor-row + .micor-row { box-shadow: inset 0 1px 0 var(--micor-hairline-subtle); }
 .micor-row.is-clickable { cursor: pointer; transition: background-color 120ms ease; }
 .micor-row.is-clickable:hover { background: var(--micor-fill); }
-.micor-row:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: -2px; border-radius: 16px; }
+.micor-row:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: -2px; border-radius: var(--ik-r-window, 16px); }
 .micor-row-lead { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--micor-fill); color: var(--micor-dim); }
 .micor-row-lead.is-ok { color: var(--micor-success); }
 .micor-row-lead svg { width: 15px; height: 15px; }
@@ -744,7 +788,7 @@
 .micor-dash .micor-row .micor-btn-quiet {
   height: 30px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 var(--size-4-3, 12px);
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -813,27 +857,36 @@
   font-size: 0.92em;
 }
 .micor-hero-point { display: flex; gap: 0.7rem; align-items: flex-start; }
-.micor-hero-point-icon { color: var(--micor-faint); flex: 0 0 auto; display: flex; margin-top: 2px; }
+.micor-hero-point-icon { color: var(--micor-faint); flex: 0 0 auto; display: flex; margin-top: var(--size-2-1, 2px); }
 .micor-hero-note { color: var(--micor-faint); font-size: 0.85em; margin-top: 0.6rem; max-width: 28rem; }
 .micor-hero-note.is-error { color: var(--ink-destructive-text, var(--text-error)); }
 .micor-dash .micor-connect-btn {
   margin-top: 1.1rem;
-  padding: 0 24px;
-  height: 44px;
-  border-radius: var(--ink-radius-pill, 999px);
-  border: none;
-  background: var(--ink-marker-fill, #ff5a2d);
-  color: var(--ink-on-marker, #180e08);
+  padding: 0 var(--size-4-6, 24px);
+  height: var(--ik-touch, 44px);
+  gap: 10px;
+  border-radius: var(--ink-radius-subtle, 10px);
+  border: 1px solid var(--micor-hairline);
+  background: var(--micor-surface);
+  color: var(--micor-paper);
   font-family: var(--micor-display);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--ik-t-read, 15px);
   cursor: pointer;
   box-shadow: none;
   display: inline-flex;
   align-items: center;
-  transition: background-color 160ms ease-out;
+  transition: border-color 140ms ease-out;
 }
-.micor-dash .micor-connect-btn:hover { background: var(--ink-marker-fill-hover, #ff7248); }
+.micor-dash .micor-connect-btn:hover { border-color: var(--micor-faint); }
+/* the key that presses it: a calm button is primary by its key, not its colour (INKLINER, 2 Dec 2026). Since 1.4.3
+   (ICOR-33) INKLINE's button key: the kit's .ik-key, tinted by the button's colour, no ring; no own keycap */
+.micor-dash .micor-connect-btn > .ik-key {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow: none;
+  opacity: 0.85;
+}
 .micor-dash .micor-connect-btn[disabled] { opacity: 0.6; cursor: default; }
 .micor-auth-fallback { margin-top: 0.9rem; font-size: 0.88em; color: var(--micor-faint); }
 .micor-auth-fallback a { color: var(--micor-marker); }
@@ -858,12 +911,12 @@
 .micor-sect-kicker {
   display: block;
   font-family: var(--micor-mono);
-  font-size: 12px;
+  font-size: var(--ik-t-meta, 12px);
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--micor-faint);
-  margin-bottom: 16px;
+  margin-bottom: var(--size-4-4, 16px);
 }
 
 .micor-sect-body { font-size: 14.5px; line-height: 1.55; color: var(--micor-dim); max-width: 56ch; }
@@ -878,7 +931,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 1.3;
-  padding: 12px 20px;
+  padding: var(--size-4-3, 12px) var(--size-4-5, 20px);
   border-radius: var(--ink-radius-subtle, 10px);
   cursor: pointer;
   max-width: 100%;
@@ -886,7 +939,7 @@
   white-space: normal;
   transition: background 140ms var(--micor-ease), border-color 140ms var(--micor-ease);
 }
-.micor-dash .micor-btn:focus-visible { outline: 2px solid var(--micor-marker); outline-offset: 2px; }
+.micor-dash .micor-btn:focus-visible { outline: 2px solid var(--ik-focus, var(--background-modifier-border-focus)); outline-offset: 2px; }
 
 .micor-dash .micor-btn-quiet {
   border: 1px solid var(--micor-hairline);
@@ -909,7 +962,7 @@
 /* stat slabs */
 .micor-slabs { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
 @container micor (min-width: 620px) { .micor-slabs { grid-template-columns: repeat(3, 1fr); } }
-.micor-slab { border-top: 2px solid var(--micor-hairline); padding-top: 12px; }
+.micor-slab { border-top: 2px solid var(--micor-hairline); padding-top: var(--size-4-3, 12px); }
 .micor-slab b {
   display: block;
   font-family: var(--micor-display);
@@ -923,7 +976,7 @@
 .micor-slab.is-marker b { color: var(--micor-marker); }
 .micor-slab span { font-size: 12.5px; color: var(--micor-faint); text-transform: none; font-family: var(--font-interface); letter-spacing: 0; }
 
-.micor-gap-list { margin-top: 4px; }
+.micor-gap-list { margin-top: var(--size-4-1, 4px); }
 .micor-gap-list > div { border-top: 1px solid var(--micor-hairline-subtle); }
 .micor-gap-list > div:last-child { border-bottom: 1px solid var(--micor-hairline-subtle); }
 
@@ -951,15 +1004,19 @@
 .nav-folder-title:hover .micor-room-btn { opacity: 1; }
 .micor-room-btn:hover { color: var(--ink-marker, #ff5a2d); }
 
-/* folders by ICOR stage (0.18.0): INKLINE's stage colours, one dot per stage;
-   Refine has no folder, so no colour, only its line */
+/* folders by ICOR stage (0.18.0): one dot per stage. The colours come from
+   the schema's palette (1.2.0, set inline); these are the fallback for a vault
+   without one. A type's own folder wears the type's colour. */
 .micor-stage-input { --micor-stage: #5271FC; }
 .micor-stage-control { --micor-stage: #52F49A; }
 .micor-stage-output { --micor-stage: #FD63FF; }
+.micor-stage-refine { --micor-stage: #F8A73E; }
+body.theme-light .micor-dash button.micor-stage-folder:hover,
+body.theme-light .micor-dash button.micor-stage-folder.is-current { border-color: var(--micor-stage-text, var(--micor-stage, var(--micor-hairline))); }
 .micor-stages {
   display: grid;
-  gap: 6px;
-  margin: 4px 0 18px;
+  gap: var(--size-2-3, 6px);
+  margin: var(--size-4-1, 4px) 0 18px;
   padding: 10px 0;
   border-top: 1px solid var(--micor-hairline-subtle);
   border-bottom: 1px solid var(--micor-hairline-subtle);
@@ -968,9 +1025,9 @@
 .micor-stage-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--size-2-3, 6px);
   font-family: var(--micor-body);
-  font-size: 12px;
+  font-size: var(--ik-t-meta, 12px);
   color: var(--micor-dim);
 }
 .micor-stage-label::before {
@@ -981,24 +1038,24 @@
   background: var(--micor-stage, transparent);
   box-shadow: inset 0 0 0 1px var(--micor-hairline);
 }
-.micor-stage-folders { display: flex; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+.micor-stage-folders { display: flex; flex-wrap: wrap; gap: var(--size-4-1, 4px) var(--size-2-3, 6px); min-width: 0; }
 .micor-dash button.micor-stage-folder {
   appearance: none;
   height: auto;
-  padding: 2px 8px;
+  padding: var(--size-2-1, 2px) var(--size-4-2, 8px);
   border: 1px solid var(--micor-hairline-subtle);
   border-radius: var(--ink-radius-control, 4px);
   background: transparent;
   box-shadow: none;
   font-family: var(--micor-body);
-  font-size: 12px;
+  font-size: var(--ik-t-meta, 12px);
   color: var(--micor-paper);
   cursor: pointer;
 }
 .micor-dash button.micor-stage-folder:hover { border-color: var(--micor-stage, var(--micor-hairline)); }
 .micor-dash button.micor-stage-folder.is-current { border-color: var(--micor-stage, var(--micor-hairline)); background: var(--micor-wash); cursor: default; }
 .micor-dash button.micor-stage-folder.is-missing { color: var(--micor-faint); border-style: dashed; cursor: default; }
-.micor-stage-about { font-family: var(--micor-body); font-size: 12px; color: var(--micor-faint); }
+.micor-stage-about { font-family: var(--micor-body); font-size: var(--ik-t-meta, 12px); color: var(--micor-faint); }
 
 /* folder pages reuse the shelf grammar; small deltas only */
 .micor-room-slabs { margin-top: 14px; }
@@ -1095,3 +1152,1343 @@ body.icor-scaffold-chrome .nav-buttons-container .clickable-icon:has(svg.lucide-
   color: inherit;
 }
 
+/* INKLINE plugin kit: BEGIN. Written by node kit/sync.mjs from ICOR Objects (vendor/ik-kit.css, INKLINE's plugin kit); never edit between BEGIN and END. */
+/* INKLINE plugin kit, from icor-for-life-inkline src/68-kit.css (generated:
+   edit the source, run `npm run build`, then copy this file into the plugin). */
+/* ============================================================
+   THE PLUGIN KIT (2.2.0)
+
+   INKLINER's components for the ICOR for Life plugins: one way to
+   draw a button, a key, a chip, a segmented control, a field, a row,
+   a card, an action bar, an empty state, a skeleton, a meter and a
+   section head, instead of each plugin drawing its own. The theme
+   ships it, and build.mjs writes the same file to kit/ik-kit.css
+   for each plugin to bundle, so a plugin looks right under any
+   theme: every value reads an INKLINER token (--ik-*) and falls
+   back to Obsidian's own variable when the theme is not there.
+
+   A plugin puts data-ink-plugin on its view's root (the theme then
+   leaves its buttons and fields alone) and writes the markup:
+
+     <button class="ik-btn ik-btn--marker">Save <span class="ik-key">↵</span></button>
+     <div class="ik-seg"><button aria-pressed="true">Week</button><button>Day</button></div>
+     <div class="ik-row"><span class="ik-row__icon">…</span>
+       <span class="ik-row__main"><span class="ik-row__title">Name</span>
+       <span class="ik-row__sub">Where it lives</span></span>
+       <span class="ik-row__end">12</span></div>
+
+   The rules a plugin keeps: one .ik-btn--marker per view, nothing
+   else orange; selected is .is-sel or aria-pressed / aria-current,
+   a fill and never a border; sizes come from the scale (12, 13.5,
+   15, 22); colour comes from tokens, never a hex.
+   ============================================================ */
+
+/* ---------- buttons: one marker, everything else quiet ---------------- */
+/* Buttons, segments and fields double their class (.ik-btn.ik-btn): Obsidian's
+   own `button:not(.clickable-icon)` and `input[type=text]` outrank one class,
+   and painted over the kit inside a plugin's view. */
+.ik-btn.ik-btn {
+  --ik-btn-h: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-2, 8px);
+  height: var(--ik-btn-h);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--ik-r-btn, 10px);
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-ui, 13.5px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ik-text, var(--text-normal));
+  background: var(--ik-surface-2, var(--interactive-normal));
+  box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  cursor: var(--cursor, pointer);
+  transition: background-color var(--ik-quick, 140ms ease), box-shadow var(--ik-quick, 140ms ease), transform 120ms ease;
+}
+.ik-btn.ik-btn:hover { background: var(--ik-surface-3, var(--interactive-hover)); }
+.ik-btn.ik-btn:active { transform: translateY(1px) scale(0.985); }
+.ik-btn.ik-btn:disabled, .ik-btn.ik-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; transform: none; }
+.ik-btn.ik-btn--sm { --ik-btn-h: 28px; padding: 0 10px; border-radius: var(--ik-r-row, 8px); font-size: var(--ik-t-meta, 12px); }
+.ik-btn.ik-btn--ghost { background: transparent; box-shadow: none; color: var(--ik-text-2, var(--text-muted)); }
+.ik-btn.ik-btn--ghost:hover { background: var(--ik-fill, var(--background-modifier-hover)); color: var(--ik-text, var(--text-normal)); }
+.ik-btn.ik-btn--solid { background: var(--ik-solid, var(--text-normal)); color: var(--ik-on-solid, var(--background-primary)); box-shadow: none; }
+.ik-btn.ik-btn--solid:hover { background: var(--ik-solid, var(--text-normal)); opacity: 0.9; }
+/* the marker: the one thing to do in the view, resting on its deeper orange */
+.ik-btn.ik-btn--marker {
+  background: var(--ik-marker, var(--interactive-accent));
+  color: var(--ik-on-marker, var(--text-on-accent));
+  font-weight: 600;
+  box-shadow: 0 2px 0 var(--ik-marker-deep, var(--interactive-accent-hover)), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.ik-btn.ik-btn--marker:hover { background: var(--ik-marker, var(--interactive-accent-hover)); filter: brightness(1.06); }
+.ik-btn.ik-btn--marker:active { transform: translateY(2px); box-shadow: 0 0 0 transparent, inset 0 1px 2px rgba(9, 10, 12, 0.25); }
+.ik-btn.ik-btn .ik-key { background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; box-shadow: none; opacity: 0.85; }
+
+.ik-icon-btn.ik-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ik-r-row, 8px);
+  color: var(--ik-text-2, var(--icon-color));
+  background: transparent;
+  box-shadow: none;
+  cursor: var(--cursor, pointer);
+  transition: background-color var(--ik-quick, 140ms ease), color var(--ik-quick, 140ms ease);
+}
+.ik-icon-btn.ik-icon-btn:hover { background: var(--ik-fill, var(--background-modifier-hover)); color: var(--ik-text, var(--icon-color-hover)); }
+.ik-icon-btn.ik-icon-btn.is-sel, .ik-icon-btn.ik-icon-btn[aria-pressed="true"] { background: var(--ik-fill-2, var(--background-modifier-active-hover)); color: var(--ik-text, var(--text-normal)); }
+.ik-icon-btn.ik-icon-btn svg { width: 16px; height: 16px; stroke-width: 1.5; }
+
+/* ---------- keys: every primary action shows its key ------------------- */
+.ik-keys { display: inline-flex; align-items: center; gap: 3px; }
+.ik-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--ik-r-key, 5px);
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ik-text-2, var(--text-muted));
+  background: var(--ik-fill, var(--background-modifier-hover));
+  box-shadow: inset 0 -1px 0 var(--ik-border-2, var(--background-modifier-border)), inset 0 0 0 0.5px var(--ik-border, var(--background-modifier-border));
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- chips, dots and status ------------------------------------- */
+.ik-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-3, 6px);
+  height: 22px;
+  padding: 0 var(--size-4-2, 8px);
+  border-radius: var(--ik-r-chip, 6px);
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-meta, 12px);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ik-text-2, var(--text-muted));
+  background: var(--ik-fill, var(--background-modifier-hover));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* a place chip: set --place (and --place-text for small text) to a stage's light */
+.ik-chip--place { color: var(--place-text, var(--place, var(--ik-text, var(--text-normal)))); background: color-mix(in srgb, var(--place, var(--ik-text, var(--text-normal))) 14%, transparent); }
+.ik-chip--good { color: var(--ik-good, var(--text-success)); background: color-mix(in srgb, var(--ik-good, var(--text-success)) 14%, transparent); }
+.ik-chip--bad { color: var(--ik-bad, var(--text-error)); background: color-mix(in srgb, var(--ik-bad, var(--text-error)) 14%, transparent); }
+.ik-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+
+/* ---------- segmented control (INKLINERL, plugin kit 2.2.0) -----------
+   One control for 2 to 4 views or filters (ICOR-70, 5 Dec 2026: "tabs
+   like this are not properly INKLINERL designed yet"). Our own look, not a
+   reference product's (rule 21): a hairline track, the chosen segment a flat
+   soft fill (no raised shadow, rule 18), the words in the text colour, the
+   others in text-2. 32 px under a mouse, 44 px on touch (rule 11). Keys are
+   quiet: in the segment's tooltip and aria-keyshortcuts, never a digit glued
+   to its label (rule 10). Icon-only segments (.ik-seg--icons or
+   .ik-seg__opt--icon) are square, named by aria-label. The ICOR kit's
+   segmentedControl() draws the markup, with roving focus and arrow keys:
+     <div class="ik-seg" role="tablist|radiogroup" aria-labelledby="(a hidden label inside)">
+       <button class="ik-seg__opt" role="tab" aria-selected="true" tabindex="0">
+         <span class="ik-seg__icon">svg</span><span class="ik-seg__label">Week</span>
+         <span class="ik-seg__count">12</span></button> … </div>
+   Older markup (aria-pressed, .is-sel, aria-current) draws the same. */
+.ik-seg.ik-seg {
+  --ik-seg-h: 32px;
+  --ik-seg-pad: 2px;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--ik-seg-pad);
+  height: var(--ik-seg-h);
+  padding: var(--ik-seg-pad);
+  border-radius: var(--ik-r-btn, 10px);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  max-width: 100%;
+}
+/* too many words for the width: it scrolls sideways, never up or down, and the
+   keyboard ring sits inside the segment so the track never clips it */
+.ik-seg.ik-seg.ik-seg--scroll { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; }
+.ik-seg.ik-seg.ik-seg--scroll::-webkit-scrollbar { display: none; }
+.ik-seg.ik-seg.ik-seg--scroll > :focus-visible { outline-offset: -2px; }
+.ik-seg.ik-seg > button, .ik-seg.ik-seg > a, .ik-seg.ik-seg > [role="tab"], .ik-seg.ik-seg > [role="radio"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--size-2-3, 6px);
+  height: calc(var(--ik-seg-h) - 2 * var(--ik-seg-pad));
+  min-width: calc(var(--ik-seg-h) - 2 * var(--ik-seg-pad));
+  margin: 0;
+  padding: 0 var(--size-4-3, 12px);
+  border: 0;
+  border-radius: var(--ik-r-row, 8px);
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-ui, 13.5px);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ik-text-2, var(--text-muted));
+  background: transparent;
+  box-shadow: none;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: var(--cursor, pointer);
+  transition: background-color var(--ik-quick, 140ms ease), color var(--ik-quick, 140ms ease);
+}
+.ik-seg.ik-seg > :hover { color: var(--ik-text, var(--text-normal)); background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-seg.ik-seg > [aria-pressed="true"], .ik-seg.ik-seg > [aria-selected="true"], .ik-seg.ik-seg > [aria-checked="true"], .ik-seg.ik-seg > [aria-current]:not([aria-current="false"]), .ik-seg.ik-seg > .is-sel {
+  color: var(--ik-text, var(--text-normal));
+  background: var(--ik-fill-2, var(--background-modifier-active-hover));
+  box-shadow: none;
+}
+.ik-seg.ik-seg > [aria-disabled="true"], .ik-seg.ik-seg > :disabled { opacity: 0.45; cursor: default; background: transparent; }
+.ik-seg__icon { display: inline-flex; flex: none; color: inherit; }
+.ik-seg__icon svg { width: var(--icon-s, 16px); height: var(--icon-s, 16px); stroke-width: var(--icon-s-stroke-width, 1.75px); }
+.ik-seg__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ik-seg__count { font-size: var(--ik-t-meta, 12px); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--ik-text-3, var(--text-faint)); }
+.ik-seg.ik-seg > [aria-selected="true"] .ik-seg__count, .ik-seg.ik-seg > [aria-checked="true"] .ik-seg__count, .ik-seg.ik-seg > [aria-pressed="true"] .ik-seg__count { color: var(--ik-text-2, var(--text-muted)); }
+/* icon-only: a square segment; the name is its aria-label (Obsidian shows it on hover) */
+.ik-seg.ik-seg > .ik-seg__opt--icon, .ik-seg.ik-seg.ik-seg--icons > * { padding: 0; width: calc(var(--ik-seg-h) - 2 * var(--ik-seg-pad)); }
+.ik-seg__opt--icon .ik-seg__label, .ik-seg--icons .ik-seg__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the small one, for a 28 px bar inside a panel head */
+.ik-seg.ik-seg.ik-seg--sm { --ik-seg-h: 28px; }
+.ik-seg.ik-seg.ik-seg--sm > * { padding: 0 var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); border-radius: var(--ik-r-chip, 6px); }
+.ik-seg.ik-seg.ik-seg--sm.ik-seg--icons > *, .ik-seg.ik-seg.ik-seg--sm > .ik-seg__opt--icon { padding: 0; }
+/* a whole-width bar (a sidebar's head): the segments share the width */
+.ik-seg.ik-seg.ik-seg--fill { display: flex; width: 100%; }
+.ik-seg.ik-seg.ik-seg--fill > * { flex: 1 1 0; min-width: 0; }
+/* touch: 44 px, the segments 40 px (rule 11); any-pointer, so a touchscreen laptop qualifies too */
+@media (any-pointer: coarse) {
+  .ik-seg.ik-seg, .ik-seg.ik-seg.ik-seg--sm { --ik-seg-h: var(--ik-touch, 44px); }
+}
+body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-seg-h: var(--ik-touch, 44px); }
+
+/* ---------- work states (INKLINERL, rules 21-22) ----------------------
+   The glyphs are the ICOR kit's statusGlyph() (status-glyphs.js's seven):
+   the shape says the state, only done has a colour (green). A stage colour
+   never marks a state. */
+.ik-status { width: 14px; height: 14px; flex: none; color: var(--ik-state-open, var(--ik-text-2, var(--text-muted))); }
+.ik-status--captured { color: var(--ik-state-captured, var(--ik-text-2, var(--text-muted))); }
+.ik-status--started { color: var(--ik-state-started, var(--ik-text, var(--text-normal))); }
+.ik-status--done { color: var(--ik-state-done, var(--ik-positive, var(--color-green))); }
+.ik-status--logged { color: var(--ik-state-logged, var(--ik-text-3, var(--text-faint))); }
+.ik-status--paused, .ik-status--waiting { color: var(--ik-state-paused, var(--ik-text-3, var(--text-faint))); }
+.ik-status--dropped { color: var(--ik-state-dropped, var(--ik-text-3, var(--text-faint))); }
+.ik-overdue { color: var(--ik-state-overdue-text, var(--text-warning)); font-size: var(--ik-t-meta, 12px); }
+
+/* ---------- fields: a well; focus is a strong neutral edge ------------- */
+.ik-field.ik-field {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2, 8px);
+  height: 36px;
+  padding: 0 var(--size-4-3, 12px);
+  border-radius: var(--ik-r-btn, 10px);
+  background: var(--ik-fill, var(--background-modifier-form-field));
+  box-shadow: inset 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  color: var(--ik-text-2, var(--text-muted));
+  transition: box-shadow var(--ik-quick, 140ms ease);
+}
+.ik-field.ik-field:focus-within { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-focus)), 0 0 0 3px var(--ik-fill, transparent); }
+.ik-field.ik-field > input, .ik-field.ik-field > select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  color: var(--ik-text, var(--text-normal));
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-ui, 13.5px);
+  font-weight: 400;
+  line-height: 1;
+}
+.ik-field.ik-field > input::placeholder { color: var(--ik-text-3, var(--text-faint)); }
+.ik-field.ik-field svg { width: 16px; height: 16px; flex: none; stroke-width: 1.5; }
+.ik-textarea.ik-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: var(--size-4-3, 12px) 14px;
+  border: 0;
+  border-radius: var(--ik-r-btn, 10px);
+  background: var(--ik-fill, var(--background-modifier-form-field));
+  box-shadow: inset 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  color: var(--ik-text, var(--text-normal));
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-read, 15px);
+  font-weight: 400;
+  line-height: 1.55;
+  outline: none;
+}
+.ik-textarea.ik-textarea:focus { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-focus)); }
+
+/* ---------- rows: icon, title, a second line, accessories at the end --- */
+.ik-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3, 12px);
+  min-height: var(--ik-row, 40px);
+  padding: 0 10px;
+  border-radius: var(--ik-r-row, 8px);
+  color: var(--ik-text, var(--text-normal));
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-ui, 13.5px);
+  font-weight: 400;
+  line-height: 1.3;
+  transition: background-color var(--ik-quick, 140ms ease);
+}
+.ik-row--tall { min-height: var(--ik-row-tall, 56px); }
+.ik-row--dense { min-height: 32px; gap: var(--size-4-2, 8px); }
+.ik-row:is(a, button, [tabindex]):hover, .ik-row.is-clickable:hover { background: var(--ik-fill, var(--background-modifier-hover)); cursor: var(--cursor, pointer); }
+.ik-row.is-sel, .ik-row[aria-selected="true"], .ik-row[aria-current] { background: var(--ik-fill-2, var(--background-modifier-active-hover)); box-shadow: var(--ik-edge, 0 0 transparent); }
+.ik-row__icon { display: grid; place-items: center; width: 20px; height: 20px; flex: none; color: var(--ik-text-2, var(--icon-color)); }
+.ik-row__icon svg { width: 16px; height: 16px; stroke-width: 1.5; }
+.ik-row__main { display: flex; flex-direction: column; gap: var(--size-2-1, 2px); min-width: 0; flex: 1; }
+.ik-row__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ik-row__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); }
+.ik-row__end { display: flex; align-items: center; gap: var(--size-4-2, 8px); flex: none; margin-left: auto; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+
+/* ---------- surfaces: a card, a panel, a float ------------------------- */
+.ik-card {
+  border-radius: var(--ik-r-card, 14px);
+  background: var(--ik-surface, var(--background-primary-alt));
+  box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  transition: background-color var(--ik-quick, 140ms ease), box-shadow var(--ik-quick, 140ms ease);
+}
+.ik-card.is-clickable:hover, a.ik-card:hover, button.ik-card:hover { background: var(--ik-surface-2, var(--background-secondary-alt)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); cursor: var(--cursor, pointer); }
+.ik-panel {
+  border-radius: var(--ik-r-panel, 18px);
+  background: var(--ik-surface, var(--background-primary-alt));
+  /* in the flow, so flat (2.4.1, INKLINERL rule 18: a soft shadow only on what floats): the lit top edge and one ring */
+  box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+}
+.ik-float {
+  border-radius: var(--ik-r-card, 14px);
+  background: var(--ik-float-bg, var(--background-secondary));
+  box-shadow: var(--ik-float, var(--shadow-l));
+}
+
+/* ---------- heads and meta --------------------------------------------- */
+.ik-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--size-4-3, 12px);
+  margin: 0 0 var(--size-4-2, 8px);
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-section, 13px);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--ik-text, var(--text-normal));
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ik-section-head > :last-child:not(:first-child) { font-weight: 500; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.ik-title { margin: 0; font-family: var(--ik-font-display, var(--font-interface)), sans-serif; font-size: var(--ik-t-title, 22px); font-weight: 600; line-height: 28px; letter-spacing: -0.02em; color: var(--ik-text, var(--text-normal)); }
+.ik-meta { font-family: var(--ik-font-body, var(--font-interface)), sans-serif; font-size: var(--ik-t-meta, 12px); font-weight: 400; line-height: 16px; color: var(--ik-text-2, var(--text-muted)); font-variant-numeric: tabular-nums; }
+.ik-num { font-variant-numeric: tabular-nums; }
+
+/* ---------- the action bar: status left, the main action and its key right */
+.ik-actionbar {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3, 12px);
+  min-height: var(--ik-bar, 44px);
+  padding: 0 10px 0 var(--size-4-4, 16px);
+  border-top: 1px solid var(--ik-border, var(--background-modifier-border));
+  font-size: var(--ik-t-meta, 12px);
+  color: var(--ik-text-2, var(--text-muted));
+}
+.ik-actionbar > .ik-actionbar__end { margin-left: auto; display: flex; align-items: center; gap: var(--size-4-2, 8px); }
+
+/* ---------- empty, loading, progress ----------------------------------- */
+.ik-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-2-3, 6px);
+  padding: 40px var(--size-4-5, 20px);
+  text-align: center;
+  color: var(--ik-text-2, var(--text-muted));
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-ui, 13.5px);
+  font-weight: 400;
+  line-height: 1.45;
+}
+.ik-empty__icon { color: var(--ik-text-3, var(--text-faint)); margin-bottom: var(--size-4-1, 4px); }
+.ik-empty__icon svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.ik-empty__title { font-weight: 600; color: var(--ik-text, var(--text-normal)); }
+.ik-empty .ik-btn.ik-btn { margin-top: 10px; }
+
+/* a skeleton in the shape of what loads: rows, a card, a line of text */
+.ik-skel {
+  border-radius: var(--ik-r-row, 8px);
+  background: linear-gradient(90deg, var(--ik-fill, var(--background-modifier-hover)) 0%, var(--ik-fill-2, var(--background-modifier-active-hover)) 50%, var(--ik-fill, var(--background-modifier-hover)) 100%) 0 0 / 200% 100%;
+  animation: ik-skel 1.4s ease-in-out infinite;
+}
+.ik-skel--row { height: var(--ik-row, 40px); }
+.ik-skel--line { height: 12px; border-radius: 4px; }
+.ik-skel--card { height: 120px; border-radius: var(--ik-r-card, 14px); }
+@keyframes ik-skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* a meter: progress drawn in the place's light (set --place) */
+.ik-meter { position: relative; height: 4px; border-radius: 4px; background: var(--ik-fill-2, var(--background-modifier-border)); overflow: hidden; }
+.ik-meter > i { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); border-radius: inherit; background: var(--place, var(--ik-text, var(--text-normal))); transition: width 420ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+
+/* ---------- focus: the keyboard ring, neutral (2.3.1) ------------------
+   INKLINER: the marker is never an outline on focus. The ring is the
+   room's text at 70% (--ik-focus); without the theme, Obsidian's own
+   focus colour. */
+:is(.ik-btn.ik-btn, .ik-icon-btn.ik-icon-btn, .ik-seg.ik-seg > *, .ik-row, .ik-card, .ik-chip):focus-visible {
+  outline: 1.5px solid var(--ik-focus, var(--background-modifier-border-focus));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ik-skel { animation: none; }
+  .ik-btn.ik-btn, .ik-btn.ik-btn--marker { transition: none; }
+  .ik-btn.ik-btn:active, .ik-btn.ik-btn--marker:active { transform: none; }
+}
+/* INKLINE plugin kit: END */
+
+/* ICOR kit settings: BEGIN. Written by node kit/sync.mjs from ICOR Objects; never edit between BEGIN and END: change kit/settings.css in ICOR Objects, then sync. */
+/* ICOR kit 1.14.0, copied from icor-for-life-objects/kit by kit/sync.mjs. Do not edit this copy: change kit/ in ICOR Objects, then sync. */
+/* ICOR kit 1.2.0: the settings page every ICOR for Life plugin draws (kit/settings.ts draws the parts), and the type
+   badge (kit/index.ts typeBadge) every plugin draws the same way. It sits on
+   INKLINE's plugin kit (ik-btn, ik-field, ik-key, ik-chip, ik-seg, ik-empty) and reads only its tokens, each with
+   Obsidian's own variable behind it, so the page reads right under any theme, in ink and in paper.
+
+   Rules it keeps: no marker button; the marker only as the keyboard ring; selected is a fill, never a border; one
+   1 px hairline; radii keys 5, chips 6, list rows 8, buttons, fields and the tooltip 10, cards 14; type 22 / 13 /
+   13.5 / 12 / 12.5; 140 ms for colour, 160 to 180 ms for disclosure, none with reduced motion. */
+
+/* ---------- the page ---------------------------------------------------- */
+.ik-set {
+  --ik-set-control: 240px;
+  --ik-set-gap: 28px;
+  /* below a pane this wide every row stacks; no container query (it made the tab log "ResizeObserver loop …") */
+  --ik-set-narrow: 520px;
+  max-width: 720px;
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  color: var(--ik-text, var(--text-normal));
+}
+
+/* hidden means hidden (kit 1.1.2): the plugin kit gives .ik-btn.ik-btn, fields and chips a display of their own,
+   which outranks the browser's [hidden] rule, so a reset button stayed beside its "Replace them?", and "↺ Default"
+   showed on a folder that already was the default. Whatever the kit hides with the hidden attribute stays hidden.
+   The doubled [hidden] outranks every display the plugin kit and this file give (lint allows no !important).
+   Kit 1.1.4: wherever it sits. A row the kit hides is also Obsidian's .setting-item, whose display: flex outranked
+   the rule when the row was outside .ik-set (an empty row showed in Ink 1.18.0). Any element with an ik- class, and
+   anything inside the page or the tab, hides at (0,4,0) or (0,3,0): above Obsidian's .setting-item and its
+   (0,2,0) and (0,3,0) variants, and above every display in the plugin kit and this file. */
+.ik-set [hidden][hidden], .ik-set-tab [hidden][hidden],
+.ik-set-row[hidden][hidden], .setting-item.ik-set-row[hidden][hidden],
+[class^="ik-"][hidden][hidden][hidden], [class*=" ik-"][hidden][hidden][hidden] { display: none; }
+
+/* Searchable settings (kit 1.1.4, searchableSettings): on Obsidian 1.13 and newer the tab holds the kit's page and,
+   beside it, Obsidian's own rows for the same settings, which its settings search lists. In the tab only the page
+   shows; the search results show Obsidian's rows as they are. */
+.ik-set-tab.ik-set-tab--search > :not(.ik-set) { display: none; }
+
+/* ---------- the header: no card ----------------------------------------- */
+.ik-set-head { display: flex; align-items: flex-start; gap: var(--size-4-3, 12px); margin: 0 0 var(--ik-set-gap, 28px); }
+.ik-set-head__icon { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--place, var(--ik-text-2, var(--text-muted))); }
+.ik-set-head__icon svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.ik-set-head__main { display: flex; flex-direction: column; gap: var(--size-4-1, 4px); min-width: 0; flex: 1 1 0; }
+.ik-set-head__title { font-family: var(--ik-font-display, var(--font-interface)), sans-serif; font-size: var(--ik-t-title, 22px); font-weight: 600; line-height: 28px; letter-spacing: -0.02em; color: var(--ik-text, var(--text-normal)); }
+.ik-set-head__lede { font-size: var(--ik-t-ui, 13.5px); line-height: 20px; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-1, 4px) 0; font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-3, var(--text-faint)); font-variant-numeric: tabular-nums; }
+.ik-set-head__meta > * + *::before { content: "·"; display: inline-block; margin: 0 var(--size-4-2, 8px); color: var(--ik-text-3, var(--text-faint)); text-decoration: none; }
+.ik-set-head__meta .ik-set-link { color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-head__deps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-2-3, 6px); margin-top: var(--size-4-1, 4px); }
+.ik-set-dep.is-on .ik-dot { color: var(--ik-good, var(--text-success)); }
+.ik-set-dep.is-off .ik-dot { color: transparent; box-shadow: inset 0 0 0 1px var(--ik-text-3, var(--text-faint)); }
+
+/* ---------- the banner: only for what blocks the plugin ---------------- */
+.ik-set-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3, 12px);
+  margin: 0 0 var(--ik-set-gap, 28px);
+  padding: var(--size-4-3, 12px) var(--size-4-4, 16px);
+  border-radius: var(--ik-r-card, 14px);
+  background: color-mix(in srgb, var(--ik-warn, var(--text-warning)) 6%, transparent);
+  box-shadow: 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  font-size: var(--ik-t-ui, 13.5px);
+  line-height: 20px;
+}
+.ik-set-banner__icon { display: grid; place-items: center; flex: none; color: var(--ik-warn, var(--text-warning)); }
+.ik-set-banner__icon svg { width: 16px; height: 16px; stroke-width: 1.5; }
+.ik-set-banner__text { flex: 1; min-width: 0; }
+
+/* ---------- groups: the heading outside one card ------------------------ */
+.ik-set-group { margin: 0 0 var(--ik-set-gap, 28px); }
+.ik-set-group__head { display: flex; align-items: center; gap: var(--size-2-3, 6px); margin: 0 0 var(--size-4-2, 8px); padding: 0 var(--size-4-4, 16px); font-size: var(--ik-t-section, 13px); font-weight: 600; line-height: 20px; color: var(--ik-text, var(--text-normal)); }
+.ik-set-group__lede { margin: -4px 0 var(--size-4-2, 8px); padding: 0 var(--size-4-4, 16px); font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-group__body {
+  position: relative;
+  border-radius: var(--ik-r-card, 14px);
+  background: var(--ik-surface, var(--background-primary-alt));
+  box-shadow: 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+}
+.ik-set-group__body > :first-child { border-top-left-radius: inherit; border-top-right-radius: inherit; }
+.ik-set-group__body > :last-child { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+
+/* ---------- the row, on Obsidian's Setting ------------------------------ */
+/* The label takes what is left; the control column is 240 px and ends at the row's right padding, so the controls
+   line up down the page. Below a 520 px pane the control column takes the whole row, under the label. The switch is
+   the column's own flex-basis (huge below the threshold, so it wraps), not a container query or a ResizeObserver:
+   nothing measures, nothing writes, nothing can loop. */
+.ik-set .ik-set-row.setting-item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px var(--size-4-6, 24px);
+  min-height: 56px;
+  margin: 0;
+  padding: 14px var(--size-4-4, 16px);
+  border: 0;
+}
+.ik-set .ik-set-row.ik-set-row--bare { min-height: var(--ik-touch, 44px); padding-top: 10px; padding-bottom: 10px; }
+/* one divider, inset 16 px on both sides, the same length on every row */
+.ik-set .ik-set-row.setting-item + .ik-set-row.setting-item::before,
+.ik-set .ik-set-group__body > * + .ik-set-list::before,
+.ik-set .ik-set-connect__body > .ik-set-row.setting-item:first-child::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--ik-border, var(--background-modifier-border));
+}
+.ik-set .ik-set-row .setting-item-info { flex: 1 1 0; margin: 0; padding: 0; min-width: 0; }
+.ik-set .ik-set-row__label { display: flex; align-items: center; gap: var(--size-2-3, 6px); font-size: var(--ik-t-ui, 13.5px); font-weight: 500; line-height: 18px; color: var(--ik-text, var(--text-normal)); }
+.ik-set .ik-set-row__label.is-toggle-label { cursor: var(--cursor, pointer); }
+.ik-set .ik-set-row__sub {
+  display: -webkit-box;
+  margin-top: var(--size-2-1, 2px);
+  padding: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--ik-t-meta, 12px);
+  line-height: 16px;
+  color: var(--ik-text-2, var(--text-muted));
+}
+.ik-set .ik-set-row__sub:empty { display: none; }
+.ik-set .ik-set-row__sub.is-bad { color: var(--ik-bad, var(--text-error)); }
+.ik-set .ik-set-row__control {
+  display: flex;
+  flex: 0 0 max(var(--ik-set-control, 240px), calc((var(--ik-set-narrow, 520px) - 32px - 100%) * 999));
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-4-2, 8px);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+/* text fields and selects keep the column's width; toggles, buttons and links sit at its right edge */
+.ik-set .ik-set-row__control > .ik-field:not(.ik-set-number),
+.ik-set .ik-set-row__control > input[type="text"],
+.ik-set .ik-set-row__control > select.dropdown,
+.ik-set .ik-set-row__control > .ik-set-folder-wrap,
+.ik-set .ik-set-row__control > .ik-set-secret,
+.ik-set .ik-set-row__control > .ik-set-hotkey-wrap { flex: 1 1 0; min-width: 0; max-width: none; }
+/* a wide control (a list, a long segmented control, a text area) goes under the label, from its left */
+.ik-set .ik-set-row--stack .ik-set-row__control { flex-basis: 100%; justify-content: flex-start; }
+.ik-set .ik-set-row__more { margin-top: var(--size-2-3, 6px); font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set .ik-set-row__more .ik-tip__lead { color: var(--ik-text, var(--text-normal)); }
+
+/* ---------- the "i" and its tooltip -------------------------------------- */
+.ik-set-info.ik-set-info {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px 0 -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ik-r-row, 8px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ik-text-3, var(--text-faint));
+  cursor: var(--cursor, pointer);
+  flex: none;
+  transition: color var(--ik-quick, 140ms ease), background-color var(--ik-quick, 140ms ease);
+}
+.ik-set-info.ik-set-info:hover, .ik-set-info.ik-set-info:focus-visible, .ik-set-info.ik-set-info[aria-expanded="true"] { color: var(--ik-text, var(--text-normal)); background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-set-info svg { width: 14px; height: 14px; stroke-width: 1.5; }
+.ik-set-info:empty::before { content: "i"; font-size: var(--ik-t-meta, 12px); font-style: italic; font-weight: 600; }
+.ik-set-tiphost { position: relative; }
+.ik-tip {
+  position: absolute;
+  z-index: var(--layer-tooltip, 40);
+  top: var(--ik-tip-y, 0);
+  left: var(--ik-tip-x, 0);
+  max-width: 280px;
+  padding: var(--size-4-2, 8px) 10px;
+  border-radius: var(--ik-r-btn, 10px);
+  background: var(--ik-float-bg, var(--background-secondary));
+  box-shadow: var(--ik-float, var(--shadow-l)), 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--ik-text-2, var(--text-muted));
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  translate: 0 4px;
+  transition: opacity var(--ik-quick, 140ms ease), translate var(--ik-quick, 140ms ease);
+  pointer-events: auto;
+}
+.ik-tip.is-below { translate: 0 -4px; }
+.ik-tip.is-open { opacity: 1; translate: 0 0; }
+.ik-tip[hidden] { display: none; }
+.ik-tip__lead { color: var(--ik-text, var(--text-normal)); }
+.ik-tip__link { display: inline-block; margin-top: var(--size-4-1, 4px); }
+.ik-tip__rest + .ik-tip__link, .ik-tip__lead + .ik-tip__link { margin-left: var(--size-4-1, 4px); }
+
+/* ---------- links ------------------------------------------------------- */
+.ik-set-link {
+  color: var(--ik-text, var(--text-normal));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color var(--ik-quick, 140ms ease);
+}
+.ik-set-link:hover { color: var(--ik-text, var(--text-normal)); text-decoration-color: currentColor; }
+.ik-set-link__out { display: inline-block; margin-left: var(--size-2-1, 2px); font-size: 11px; text-decoration: none; }
+
+/* ---------- the connection block ---------------------------------------- */
+.ik-set-connect__head { display: flex; align-items: center; gap: var(--size-4-3, 12px); min-height: 56px; padding: 10px var(--size-4-4, 16px); }
+.ik-set-connect__logo { display: grid; place-items: center; width: 20px; height: 20px; flex: none; color: var(--ik-text, var(--text-normal)); opacity: 0.7; }
+.ik-set-connect__logo svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.ik-set-connect__who { display: flex; flex-direction: column; gap: var(--size-2-1, 2px); min-width: 0; flex: 1; }
+.ik-set-connect__name { font-size: var(--ik-t-ui, 13.5px); font-weight: 500; line-height: 18px; }
+.ik-set-status { display: flex; align-items: center; gap: var(--size-2-3, 6px); min-width: 0; font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-status__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ik-set-connect.is-off .ik-set-status .ik-dot { background: transparent; box-shadow: inset 0 0 0 1px var(--ik-text-3, var(--text-faint)); }
+.ik-set-connect.is-checking .ik-set-status .ik-dot { color: var(--ik-text-3, var(--text-faint)); animation: ik-set-pulse 1.6s ease-in-out infinite; }
+.ik-set-connect.is-on .ik-set-status .ik-dot { color: var(--ik-good, var(--text-success)); }
+.ik-set-connect.is-error .ik-set-status .ik-dot { color: var(--ik-bad, var(--text-error)); }
+.ik-set-connect.is-partial .ik-set-status .ik-dot { color: var(--ik-warn, var(--text-warning)); }
+.ik-set-connect.is-error .ik-set-status__text { white-space: normal; }
+@keyframes ik-set-pulse { 50% { opacity: 0.35; } }
+.ik-set-connect__btn.ik-btn { flex: none; }
+.ik-set-connect__key.ik-key { display: none; }
+.ik-set-connect:focus-within .ik-set-connect__key.ik-key { display: inline-grid; }
+.ik-set-steps { margin: 0; padding: 0 var(--size-4-4, 16px) 14px 40px; font-size: var(--ik-t-ui, 13.5px); line-height: 20px; color: var(--ik-text, var(--text-normal)); }
+.ik-set-steps__step { padding: var(--size-4-1, 4px) 0; }
+.ik-set-steps__step > .ik-set-secret { margin-top: var(--size-4-2, 8px); }
+.ik-set-connect__foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-3, 12px); padding: var(--size-4-2, 8px) var(--size-4-4, 16px); font-size: var(--ik-t-meta, 12px); line-height: 16px; }
+.ik-set-connect__foot::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--ik-border, var(--background-modifier-border)); }
+.ik-set-connect__off.ik-btn.ik-btn { margin-left: -10px; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-connect__off.ik-btn.ik-btn:hover { color: var(--ik-bad, var(--text-error)); }
+.ik-set-connect__manage { margin-left: auto; }
+.ik-set-connect [hidden] { display: none; }
+
+/* ---------- asked in place ---------------------------------------------- */
+.ik-set-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text, var(--text-normal)); }
+.ik-set-confirm__yes.ik-btn.ik-btn:hover { color: var(--ik-bad, var(--text-error)); }
+
+/* ---------- the secret field -------------------------------------------- */
+.ik-set-secret { display: flex; align-items: center; gap: var(--size-4-2, 8px); min-width: 0; }
+.ik-set-secret__field.ik-field { flex: 1; min-width: 0; padding-right: var(--size-4-1, 4px); }
+.ik-set-secret__saved { display: inline-flex; align-items: center; gap: var(--size-2-3, 6px); font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-secret__dots { letter-spacing: 0.1em; color: var(--ik-text, var(--text-normal)); }
+
+/* ---------- Advanced: folded, last --------------------------------------- */
+.ik-set-advanced { margin: 0 0 var(--ik-set-gap, 28px); }
+.ik-set-advanced__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3, 12px);
+  min-height: var(--ik-touch, 44px);
+  padding: 0 var(--size-4-4, 16px);
+  border-radius: var(--ik-r-card, 14px);
+  list-style: none;
+  cursor: var(--cursor, pointer);
+  transition: background-color var(--ik-quick, 140ms ease);
+}
+.ik-set-advanced__summary::-webkit-details-marker { display: none; }
+.ik-set-advanced__summary:hover { background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-set-advanced__words { display: flex; flex-direction: column; gap: var(--size-2-1, 2px); flex: 1; min-width: 0; }
+.ik-set-advanced__title { font-size: var(--ik-t-section, 13px); font-weight: 600; line-height: 20px; color: var(--ik-text, var(--text-normal)); }
+.ik-set-advanced__sub { font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-advanced__chev { display: grid; place-items: center; color: var(--ik-text-3, var(--text-faint)); transition: rotate 160ms ease; }
+.ik-set-advanced__chev svg { width: 14px; height: 14px; stroke-width: 1.5; }
+.ik-set-advanced[open] > .ik-set-advanced__summary .ik-set-advanced__chev { rotate: 90deg; }
+.ik-set-advanced__body { padding-top: var(--size-4-3, 12px); }
+
+/* ---------- controls ---------------------------------------------------- */
+/* the toggle: a 36 × 20 track, a 16 px knob 2 px in; on is the solid ink, never the marker */
+.ik-set .checkbox-container {
+  --toggle-width: 36px;
+  --toggle-border-width: 2px;
+  --toggle-thumb-width: 16px;
+  --toggle-thumb-height: 16px;
+  --toggle-radius: 10px;
+  --toggle-thumb-radius: 50%;
+  flex: none;
+  background-color: var(--ik-fill-2, var(--background-modifier-border));
+  transition: background-color var(--ik-quick, 140ms ease);
+}
+.ik-set .checkbox-container::after { background-color: var(--ik-text-2, var(--text-muted)); box-shadow: none; transition: transform var(--ik-quick, 140ms ease), background-color var(--ik-quick, 140ms ease); }
+.ik-set .checkbox-container.is-enabled { background-color: var(--ik-solid, var(--text-normal)); }
+.ik-set .checkbox-container.is-enabled::after { background-color: var(--ik-on-solid, var(--background-primary)); }
+
+/* the select: the field well and a chevron. It fills its well and keeps its own text out from under the chevron (kit 1.1.3: "Medium" ran under it):
+   the text starts at the left like a field's and ends 34 px before the right edge; the chevron takes 10 to 24 px.
+   Doubled classes outrank Obsidian's own select rules (their padding, chevron image and alignment). */
+.ik-select.ik-field.ik-field { position: relative; min-width: 120px; max-width: 240px; padding: 0; }
+.ik-select.ik-field.ik-field > select { appearance: none; width: 100%; padding: 0 34px 0 var(--size-4-3, 12px); background: transparent; text-align: left; text-align-last: left; direction: ltr; cursor: var(--cursor, pointer); }
+.ik-select__chev { position: absolute; right: 10px; top: 50%; translate: 0 -50%; display: grid; place-items: center; color: var(--ik-text-3, var(--text-faint)); pointer-events: none; }
+.ik-select__chev svg { width: 14px; height: 14px; stroke-width: 1.5; }
+.ik-select__chev:empty::before { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; }
+/* Obsidian's own dropdowns on a settings page: the same radius, their chevron image 12 px in, the text left and clear of it */
+.ik-set select.dropdown { padding-left: var(--size-4-3, 12px); padding-right: 34px; border-radius: var(--ik-r-btn, 10px); background-position: right 12px center; text-align: left; text-align-last: left; direction: ltr; }
+
+/* number with its unit inside */
+.ik-set-number.ik-field { flex: none; width: 96px; }
+.ik-set-number.ik-field > input { min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.ik-field__unit { flex: none; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); }
+.ik-field.is-bad.ik-field { box-shadow: inset 0 0 0 1px var(--ik-bad, var(--text-error)); }
+
+/* a time range */
+.ik-set-time { display: inline-flex; align-items: center; gap: var(--size-4-2, 8px); }
+.ik-set-time__field.ik-field { width: 72px; }
+.ik-set-time__field.ik-field > input { text-align: center; font-variant-numeric: tabular-nums; }
+.ik-set-time__dash { color: var(--ik-text-3, var(--text-faint)); }
+
+/* a folder: a field-looking button */
+.ik-set-folder-wrap { display: flex; align-items: center; gap: var(--size-2-3, 6px); min-width: 0; }
+.ik-set-folder.ik-set-folder {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2, 8px);
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--size-4-3, 12px);
+  border: 0;
+  border-radius: var(--ik-r-btn, 10px);
+  background: var(--ik-fill, var(--background-modifier-form-field));
+  box-shadow: inset 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  font-size: var(--ik-t-ui, 13.5px);
+  color: var(--ik-text, var(--text-normal));
+  text-align: left;
+  cursor: var(--cursor, pointer);
+}
+.ik-set-folder.ik-set-folder:hover { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); }
+.ik-set-folder.is-empty .ik-set-folder__name { color: var(--ik-text-3, var(--text-faint)); }
+.ik-set-folder__icon { display: grid; place-items: center; flex: none; color: var(--ik-text-3, var(--text-faint)); }
+.ik-set-folder__icon svg { width: 16px; height: 16px; stroke-width: 1.5; }
+.ik-set-folder__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* chips of folders */
+.ik-set-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-2-3, 6px); }
+.ik-set-chip.ik-chip { padding-right: var(--size-2-1, 2px); color: var(--ik-text, var(--text-normal)); }
+.ik-set-chip__x.ik-set-chip__x { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--ik-r-key, 5px); background: transparent; box-shadow: none; color: var(--ik-text-3, var(--text-faint)); cursor: var(--cursor, pointer); }
+.ik-set-chip__x.ik-set-chip__x:hover { color: var(--ik-text, var(--text-normal)); background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-set-chip__x svg { width: 12px; height: 12px; }
+
+/* the hotkey recorder: one field, the keys as one cap */
+.ik-set-hotkey-wrap { display: flex; flex-direction: column; gap: var(--size-4-1, 4px); flex: 1; min-width: 0; }
+.ik-set-hotkey.ik-field { padding-right: var(--size-4-1, 4px); }
+.ik-set-hotkey.is-recording.ik-field { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-focus)); }
+.ik-set-hotkey__keys.ik-set-hotkey__keys { display: flex; align-items: center; flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: var(--ik-t-ui, 13.5px); color: var(--ik-text-2, var(--text-muted)); text-align: left; cursor: var(--cursor, pointer); }
+.ik-set-hotkey__placeholder { color: var(--ik-text-3, var(--text-faint)); }
+.ik-set-hotkey__clear.ik-set-hotkey__clear { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--ik-r-row, 8px); background: transparent; box-shadow: none; color: var(--ik-text-2, var(--text-muted)); opacity: 0.7; cursor: var(--cursor, pointer); }
+.ik-set-hotkey__clear.ik-set-hotkey__clear:hover { opacity: 1; background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-set-hotkey__clear svg { width: 14px; height: 14px; }
+.ik-set-hotkey__msg { font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-hotkey__msg:empty { display: none; }
+.ik-set-hotkey-wrap:has(.ik-set-hotkey.is-bad) .ik-set-hotkey__msg { color: var(--ik-bad, var(--text-error)); }
+
+/* the day picker */
+.ik-set-days { display: inline-flex; gap: var(--size-4-1, 4px); }
+.ik-set-day.ik-set-day {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ik-r-chip, 6px);
+  background: var(--ik-fill, var(--background-modifier-hover));
+  box-shadow: none;
+  font-size: var(--ik-t-meta, 12px);
+  font-weight: 500;
+  color: var(--ik-text-2, var(--text-muted));
+  cursor: var(--cursor, pointer);
+  transition: background-color var(--ik-quick, 140ms ease), color var(--ik-quick, 140ms ease);
+}
+.ik-set-day.ik-set-day[aria-pressed="true"] { background: var(--ik-solid, var(--text-normal)); color: var(--ik-on-solid, var(--background-primary)); }
+
+/* lists */
+.ik-set-list { position: relative; padding: var(--size-4-1, 4px) 0; }
+.ik-set-list__rows { display: flex; flex-direction: column; }
+.ik-set-list__row { display: flex; align-items: center; gap: 10px; min-height: var(--ik-touch, 44px); margin: 0 var(--size-2-3, 6px); padding: 0 10px; border-radius: var(--ik-r-row, 8px); }
+.ik-set-list__row:hover { background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-set-list__row[hidden] { display: none; }
+.ik-set-list__icon { display: grid; place-items: center; flex: none; color: var(--ik-text-2, var(--icon-color)); }
+.ik-set-list__icon svg { width: 16px; height: 16px; stroke-width: 1.5; }
+.ik-set-list__main { display: flex; flex-direction: column; gap: var(--size-2-1, 2px); flex: 1; min-width: 0; }
+.ik-set-list__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ik-t-ui, 13.5px); }
+.ik-set-list__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-list__status { flex: none; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-list__foot { display: flex; justify-content: flex-end; gap: var(--size-4-2, 8px); padding: var(--size-4-1, 4px) var(--size-4-4, 16px); }
+.ik-empty.ik-empty--compact { padding: var(--size-4-5, 20px); }
+
+/* the shortcuts: a compact key table, folded after 8 rows */
+.ik-set-keys { padding: var(--size-2-3, 6px) 0; }
+.ik-set-keys__row { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-3, 12px); min-height: 32px; padding: 0 var(--size-4-4, 16px); font-size: var(--ik-t-ui, 13.5px); }
+.ik-set-keys__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ik-text, var(--text-normal)); }
+.ik-set-keys__all { min-height: 32px; padding: var(--size-2-3, 6px) var(--size-4-4, 16px); list-style: none; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); cursor: var(--cursor, pointer); }
+.ik-set-keys__all::-webkit-details-marker { display: none; }
+.ik-set-keys__all:hover { color: var(--ik-text, var(--text-normal)); }
+/* ---------- the keyboard ring: the text colour, never the marker (INKLINERL, kit 1.4.0) --- */
+:is(.ik-set-info, .ik-set-folder, .ik-set-hotkey__keys, .ik-set-hotkey__clear, .ik-set-chip__x, .ik-set-day, .ik-set-link, .ik-set-advanced__summary, .ik-set-keys__all):focus-visible {
+  outline: 1.5px solid var(--ik-text-2, var(--text-muted));
+  outline-offset: 2px;
+}
+
+/* ---------- the type badge (kit 1.2.0) ------------------------------------
+   One badge in every plugin (Focus, Planner, Objects), as the attention-map spec's final measurements set it (3 Dec
+   2026): the type's Lucide icon (stroke 1.5) at the full type colour in a rounded square, a 16 % fill of the colour and
+   a 1 px edge of it at 40 % inside the box. Lit: edge 64 % and an inner glow of 24 % (never outside the box); quiet:
+   fill 10 %, edge 26 %, the icon at 88 % (never the whole badge dimmed); neutral: the text-2 grey, same fill and edge;
+   dashed for "n more". typeBadge sets the colour on the element: --ik-badge-ink (the palette light, or the INKLINE
+   theme's --ik-place-<key>) and --ik-badge-paper (the theme's darker shade on paper). Sizes 20 / 24 / 28 / 40 px,
+   radius 5 / 6 / 7 / 10, icon 12 / 14 / 16 / 22. Not scoped to the settings page: views, pickers and popovers draw it. */
+.ik-badge {
+  --ik-badge-c: var(--ik-badge-ink, var(--ik-text-2, var(--text-muted)));
+  --icon-size: 16px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--ik-badge-c, var(--ik-text-2, var(--text-muted)));
+  background-color: color-mix(in srgb, var(--ik-badge-c, var(--ik-text-2, var(--text-muted))) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ik-badge-c, var(--ik-text-2, var(--text-muted))) 40%, transparent);
+}
+.theme-light .ik-badge { --ik-badge-c: var(--ik-badge-paper, var(--ik-badge-ink, var(--ik-text-2, var(--text-muted)))); }
+.ik-badge.is-neutral, .theme-light .ik-badge.is-neutral { --ik-badge-c: var(--ik-text-2, var(--text-muted)); }
+.ik-badge .svg-icon { width: var(--icon-size); height: var(--icon-size); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; color: inherit; }
+.ik-badge.is-lit { border-color: color-mix(in srgb, var(--ik-badge-c, var(--ik-text-2, var(--text-muted))) 64%, transparent); box-shadow: inset 0 0 10px color-mix(in srgb, var(--ik-badge-c, var(--ik-text-2, var(--text-muted))) 24%, transparent); }
+.ik-badge.is-quiet { background-color: color-mix(in srgb, var(--ik-badge-c, var(--ik-text-2, var(--text-muted))) 10%, transparent); border-color: color-mix(in srgb, var(--ik-badge-c, var(--ik-text-2, var(--text-muted))) 26%, transparent); }
+.ik-badge.is-quiet .svg-icon { opacity: 0.88; }
+.ik-badge.is-dashed { border-style: dashed; }
+.ik-badge.ik-badge--20 { --icon-size: 12px; width: 20px; height: 20px; border-radius: var(--ik-r-key, 5px); }
+.ik-badge.ik-badge--24 { --icon-size: 14px; width: 24px; height: 24px; border-radius: var(--ik-r-chip, 6px); }
+.ik-badge.ik-badge--40 { --icon-size: 22px; width: 40px; height: 40px; border-radius: var(--ik-r-btn, 10px); }
+/* An object's avatar (kit 1.11.0, kit/avatar.ts): a person's picture round, a company's logo in a rounded square at the
+   badge's radius for its size, in place of the type badge; a faint 1 px edge inside so a light picture keeps its shape on
+   paper and a dark one on ink. Never focusable. */
+.ik-avatar {
+  position: relative; display: inline-flex; flex: none; width: var(--ik-avatar-size, 28px); height: var(--ik-avatar-size, 28px);
+  overflow: hidden; border-radius: 50%; background: var(--ik-fill, var(--background-modifier-hover)); vertical-align: middle;
+}
+.ik-avatar.is-square { border-radius: var(--ik-avatar-radius, 7px); }
+.ik-avatar > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.ik-avatar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ik-text, var(--text-normal)) 14%, transparent); pointer-events: none; }
+
+/* ---------- key hints: one quiet footer (kit 1.3.0) ----------------------------------------------------------------
+   Feedback, 4 Dec 2026: key hints were "too much in your face for just keyboard shortcuts". INKLINER x Raycast: small muted
+   caps and a word or two, right-aligned, in one quiet place (a thin footer, or the bottom right of an element), at
+   most three. keyHints() draws it; .ik-key--quiet is the one cap for a hint anywhere (a hint on a row, a field's key).
+   Too narrow: the hints that do not fit wrap onto a hidden second line, so the last ones drop and the first stays.
+   Not scoped to the settings page: pickers, menus, panels and boxes draw it. */
+.ik-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  align-content: flex-start;
+  column-gap: var(--size-4-3, 12px);
+  row-gap: var(--size-4-2, 8px);
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: 18px;
+  overflow: hidden;
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--ik-text-3, var(--text-faint));
+  white-space: nowrap;
+}
+.ik-hints.ik-hints--bar {
+  max-height: 28px;
+  padding: 5px var(--size-4-3, 12px);
+  border-top: 1px solid var(--ik-border, var(--background-modifier-border));
+}
+.ik-hint { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
+.ik-hint__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ik-key.ik-key--quiet,
+.ik-hints .ik-key {
+  min-width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0 var(--size-4-1, 4px);
+  border: 0;
+  border-radius: var(--ik-r-key, 5px);
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ik-text-3, var(--text-faint));
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  opacity: 1;
+}
+
+/* ═══ INKLINERL: the dense app layer (kit 1.4.0, INKLINE DESIGN.md section 51, feedback, 4 Dec 2026) ═══════════════════════════════
+   INKLINER plus what Linear does better in the small floating things: a picker for every property, the properties
+   column, group heads, dense rows with their meta on the right, status by shape, propchips, bare keys, the quiet toast
+   and the done state. No new colour, and none of these pieces wears the marker. Dense under a mouse (32 px rows), 44 px
+   on touch. Every value reads an INKLINE token and falls back to Obsidian's own variable, so it reads under any theme.
+   Not scoped to the settings page: a plugin's views use it as they use `.ik-badge`. */
+
+/* one picker for every property: a filter field on top, items with glyph, label, count, a check on the chosen one */
+.ik-picker {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  border-radius: var(--ik-r-md, 10px);
+  background: var(--ik-float-bg, var(--background-secondary));
+  box-shadow: var(--ik-float-sm, var(--shadow-s)), 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  color: var(--ik-text, var(--text-normal));
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-ui, 13.5px);
+  overflow: hidden;
+  animation: ik-float-in var(--ik-quick, 140ms ease) both;
+}
+.ik-picker__filter {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2, 8px);
+  flex: none;
+  height: 36px;
+  padding: 0 var(--size-4-3, 12px);
+  border-bottom: 1px solid var(--ik-border, var(--background-modifier-border));
+  color: var(--ik-text-3, var(--text-faint));
+}
+.ik-picker__filter svg { width: 14px; height: 14px; stroke-width: 1.5; flex: none; }
+.ik-picker__filter input.ik-picker__input,
+.ik-picker__filter input.ik-picker__input:focus,
+.ik-picker__filter input.ik-picker__input:hover {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  color: var(--ik-text, var(--text-normal));
+  font: inherit;
+}
+.ik-picker__filter input.ik-picker__input::placeholder { color: var(--ik-text-3, var(--text-faint)); }
+.ik-picker__list { flex: 1; min-height: 0; padding: var(--size-4-1, 4px); overflow-y: auto; }
+.ik-picker__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--ik-row-dense, 32px);
+  padding: 0 var(--size-4-2, 8px);
+  border-radius: var(--ik-r-xs, 6px);
+  color: var(--ik-text, var(--text-normal));
+  white-space: nowrap;
+  cursor: var(--cursor, pointer);
+}
+.ik-picker__item.is-sel, .ik-picker__item[aria-selected="true"] { background: var(--ik-fill-2, var(--background-modifier-hover)); }
+.ik-picker__item > svg, .ik-picker__icon svg { width: 16px; height: 16px; stroke-width: 1.5; color: var(--ik-text-2, var(--text-muted)); flex: none; }
+.ik-picker__icon { display: inline-grid; place-items: center; flex: none; color: var(--ik-text-3, var(--text-faint)); }
+.ik-picker__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ik-picker__item.is-quiet { color: var(--ik-text-2, var(--text-muted)); }
+.ik-picker__count { margin-left: auto; flex: none; color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+.ik-picker__check { display: inline-grid; place-items: center; margin-left: auto; flex: none; color: var(--ik-text, var(--text-normal)); }
+.ik-picker__check svg { width: 14px; height: 14px; stroke-width: 2; }
+.ik-picker__sep { height: 1px; margin: var(--size-4-1, 4px) var(--size-2-3, 6px); background: var(--ik-border, var(--background-modifier-border)); }
+.ik-picker__label-row { padding: var(--size-4-2, 8px) 10px var(--size-4-1, 4px); font-size: var(--ik-t-meta, 12px); font-weight: 500; line-height: 16px; color: var(--ik-text-3, var(--text-faint)); }
+.ik-picker__empty { padding: 10px var(--size-4-3, 12px); color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); }
+
+/* the properties column: 30 px rows of label and value; an empty value is a verb in text-3, never an error */
+.ik-props { display: flex; flex-direction: column; }
+.ik-props__label {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3, 6px);
+  padding: 0 var(--size-2-3, 6px) var(--size-4-1, 4px);
+  font-size: var(--ik-t-meta, 12px);
+  font-weight: 500;
+  color: var(--ik-text-3, var(--text-faint));
+}
+.ik-props__count { margin-left: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ik-prop {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  min-height: 30px;
+  padding: 0 var(--size-2-3, 6px);
+  border-radius: var(--ik-r-xs, 6px);
+}
+.ik-prop.is-clickable { cursor: pointer; }
+.ik-prop.is-clickable:hover, .ik-prop.is-open { background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-prop__k { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
+.ik-prop__v { display: flex; align-items: center; gap: var(--size-2-3, 6px); min-width: 0; overflow: hidden; white-space: nowrap; font-size: var(--ik-t-ui, 13.5px); color: var(--ik-text, var(--text-normal)); }
+.ik-prop__v > span:not(.ik-badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ik-prop__v.is-empty { color: var(--ik-text-3, var(--text-faint)); }
+.ik-prop__vals { display: flex; flex-direction: column; min-width: 0; }
+.ik-prop__vals > .ik-prop__v { min-height: 30px; }
+
+/* lists read in chunks: a group head with caret, glyph, name and count; a + on hover */
+.ik-group {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3, 6px);
+  min-height: 26px;
+  padding: 0 var(--size-2-3, 6px);
+  margin-top: var(--size-4-1, 4px);
+  border-radius: var(--ik-r-xs, 6px);
+  color: var(--ik-text-2, var(--text-muted));
+  font-size: var(--ik-t-meta, 12px);
+  font-weight: 500;
+  cursor: pointer;
+}
+.ik-group--head { position: sticky; top: 0; z-index: 1; min-height: 34px; padding: 0 10px; background: color-mix(in srgb, var(--ik-text, var(--text-normal)) 4%, var(--ik-surface, var(--background-primary))); color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-ui, 13.5px); }
+.ik-group__caret { display: inline-grid; place-items: center; width: 10px; flex: none; color: var(--ik-text-3, var(--text-faint)); }
+.ik-group__caret svg { width: 10px; height: 10px; stroke-width: 2; transition: transform var(--ik-quick, 140ms ease); }
+.ik-group.is-folded .ik-group__caret svg { transform: rotate(-90deg); }
+.ik-group__count { color: var(--ik-text-3, var(--text-faint)); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ik-group__add { margin-left: auto; color: var(--ik-text-3, var(--text-faint)); opacity: 0; transition: opacity var(--ik-quick, 140ms ease); }
+.ik-group:hover .ik-group__add, .ik-group:focus-within .ik-group__add { opacity: 1; }
+/* kit 1.11.0 (feedback, 6 Dec 2026: "hovering tasks in the projects sidebar doesn't change the mouse to a click hand"): every
+   row and head the kit draws that does something on a click shows the hand and the quiet fill on hover, whatever
+   Obsidian's own pointer setting (--cursor) says: a row with something to open (.ik-row that is a link, a button or
+   focusable, or .is-clickable; a Today/Agenda row with onOpen, .ids-row.is-clickable), a properties row with a picker,
+   a group head that folds (.ik-group, .ids-group__head). */
+.ik-row:is(a, button, [tabindex]), .ik-row.is-clickable, .ids-row.is-clickable, .ids-group__head { cursor: pointer; }
+.ik-group:not(.ik-group--head):hover { background: var(--ik-fill, var(--background-modifier-hover)); }
+/* the keyboard ring in the text colour, never the marker (INKLINERL: the marker is the view's one action). Placed after
+   INKLINE's plugin kit in every plugin's styles.css, so it wins over the kit's orange ring at the same weight. */
+:is(.ik-btn.ik-btn, .ik-icon-btn.ik-icon-btn, .ik-seg.ik-seg > *, .ik-row, .ik-card, .ik-chip, .ik-prop, .ik-group, .ik-picker__item):focus-visible {
+  outline: 1.5px solid var(--ik-text-2, var(--text-muted));
+  outline-offset: 2px;
+}
+.ik-group + .ik-group__rows[hidden] { display: none; }
+
+/* dense rows: one line, its meta (chips, date) on the right in tabular figures */
+.ik-row__meta { display: flex; align-items: center; gap: var(--size-4-2, 8px); margin-left: auto; flex: none; color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+
+/* state by shape: the glyphs and their --ik-state-* colours are INKLINE's plugin kit (.ik-status, plugin kit 2.2.0) */
+
+/* create with everything in one line */
+.ik-propchips { display: flex; flex-wrap: wrap; gap: var(--size-2-3, 6px); }
+.ik-propchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-3, 6px);
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--ik-r-pill, 999px);
+  box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border));
+  color: var(--ik-text-2, var(--text-muted));
+  font-size: var(--ik-t-meta, 12px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ik-propchip.is-set { color: var(--ik-text, var(--text-normal)); }
+
+/* keys taught where you look: bare inside menus and rows; chords "G then P" */
+.ik-key.ik-key--bare {
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ik-text-3, var(--text-faint));
+  font-family: var(--ik-font-body, var(--font-interface)), sans-serif;
+  font-size: var(--ik-t-meta, 12px);
+  font-weight: 500;
+  line-height: 16px;
+}
+.ik-keys__then { margin: 0 var(--size-2-1, 2px); font-size: 11px; color: var(--ik-text-3, var(--text-faint)); }
+
+/* a toast confirms, it does not shout: surface card, one line, Undo in the text colour, never orange */
+.ik-toast--quiet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+  min-height: var(--ik-touch, 44px);
+  padding: 0 var(--size-4-2, 8px) 0 14px;
+  border-radius: var(--ik-r-md, 10px);
+  background: var(--ik-surface-2, var(--background-secondary));
+  color: var(--ik-text, var(--text-normal));
+  box-shadow: var(--ik-float-sm, var(--shadow-s));
+  font-size: var(--ik-t-ui, 13.5px);
+}
+
+/* quiet when you are done: a line drawing and one line in text-2, no button when nothing is owed */
+.ik-empty--done { display: grid; justify-items: center; gap: 10px; padding: 40px var(--size-4-4, 16px); color: var(--ik-text-2, var(--text-muted)); text-align: center; }
+.ik-empty--done svg { width: 64px; height: 64px; stroke: var(--ik-text-3, var(--text-faint)); fill: none; stroke-width: 1.5; }
+
+/* dense under a mouse, 44 px on touch */
+@media (any-pointer: coarse) {
+  .ik-picker__item, .ik-prop, .ik-prop__vals > .ik-prop__v { min-height: var(--ik-touch, 44px); }
+  .ik-group { min-height: var(--ik-touch, 44px); }
+}
+/* floating things open on QUICK with no overshoot */
+@keyframes ik-float-in { from { opacity: 0; transform: translateY(-2px) scale(0.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ik-tip, .ik-set-advanced__chev, .ik-set .checkbox-container, .ik-set .checkbox-container::after, .ik-set-day, .ik-set-link, .ik-set-info { transition: none; }
+  .ik-set-connect.is-checking .ik-set-status .ik-dot { animation: none; }
+  .ik-picker, .ik-toast--quiet { animation: none; }
+  .ik-group__caret svg { transition: none; }
+}
+
+/* ─── the kit's rows (kit 1.5.0, in the right sidebar since kit 1.7.0) ───────────────────────────────────────────────
+   Rows, groups, the menu, skeletons and the toast every ICOR plugin draws with in the Agenda and Context (kit/daily.ts).
+   Tokens only, flat: the sidebar's views are in flow and carry no shadow; only the menu and the toast float (rule 18).
+   Work states by shape; only done has a colour, green (rule 22: stage colours mark places, never a state). */
+.ids-cv { display: inline-flex; flex: none; color: var(--ik-text-3, var(--text-faint)); transition: transform var(--ik-quick, 140ms ease); }
+.ids-cv svg { width: 14px; height: 14px; }
+.ids-group.is-folded > .ids-group__head > .ids-cv { transform: rotate(-90deg); }
+.ids-section { display: flex; flex-direction: column; gap: var(--size-4-2, 8px); }
+.ids-section[hidden] { display: none; }
+@keyframes ids-in { from { opacity: 0; } to { opacity: 1; } }
+.ids-group__head { display: flex; align-items: center; gap: var(--size-4-2, 8px); height: 32px; padding: 0 var(--size-4-2, 8px); border-radius: var(--ik-r-xs, 6px); background: color-mix(in srgb, var(--ik-text, var(--text-normal)) 4%, transparent); font-weight: 500; white-space: nowrap; cursor: pointer; outline: none; }
+.ids-group__head:hover { background: var(--ik-fill, var(--background-modifier-hover)); }
+.ids-group__head .ids-cv svg { width: 12px; height: 12px; }
+.ids-group__t { flex: none; }
+.ids-group__ct, .ids-group__note { color: var(--ik-text-2, var(--text-muted)); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ids-group__note { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ids-group__note[hidden] { display: none; }
+.ids-group__end { margin-left: auto; color: var(--ik-text-2, var(--text-muted)); font-weight: 400; font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+.ids-group__act.ids-group__act { margin-left: auto; height: 24px; padding: 0 var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); }
+.ids-group .ids-gi { display: inline-flex; color: var(--ik-text-2, var(--text-muted)); }
+.ids-group .ids-gi svg { width: 13px; height: 13px; }
+.ids-group__rows { display: flex; flex-direction: column; gap: var(--size-2-1, 2px); margin-top: var(--size-4-2, 8px); }
+.ids-group.is-folded > .ids-group__rows { display: none; }
+.ids-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--ik-row-dense, 32px); padding: 0 var(--size-4-2, 8px); border-radius: var(--ik-r-xs, 6px); outline: none; cursor: default; }
+.ids-row:hover { background: var(--ik-fill, var(--background-modifier-hover)); }
+.ids-row.is-two { align-items: flex-start; min-height: var(--ik-row-tall, 56px); padding-top: var(--size-4-2, 8px); padding-bottom: var(--size-4-2, 8px); }
+.ids-row__main { flex: 1; min-width: 0; }
+.ids-row__t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+.ids-row__sub { display: block; margin-top: var(--size-4-1, 4px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.ids-si { display: inline-flex; vertical-align: -2px; margin-right: var(--size-4-1, 4px); }
+.ids-si svg, .ids-mi svg { width: 12px; height: 12px; }
+.ids-row__m { flex: none; display: inline-flex; align-items: center; gap: var(--size-4-1, 4px); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); line-height: 20px; font-variant-numeric: tabular-nums; }
+.ids-mi { display: inline-flex; }
+.ids-st { display: inline-flex; flex: none; width: 14px; height: 14px; color: var(--ik-text-2, var(--text-muted)); cursor: pointer; }
+.ids-st svg { width: 14px; height: 14px; }
+.ids-st { color: var(--ik-state-open, var(--ik-text-2, var(--text-muted))); }
+.ids-st.is-captured { color: var(--ik-state-captured, var(--ik-text-2, var(--text-muted))); }
+.ids-st.is-started { color: var(--ik-state-started, var(--ik-text, var(--text-normal))); }
+.ids-st.is-paused { color: var(--ik-state-paused, var(--ik-text-3, var(--text-faint))); }
+.ids-st.is-dropped { color: var(--ik-state-dropped, var(--ik-text-3, var(--text-faint))); }
+.ids-st.is-done { color: var(--ik-state-done, var(--ik-positive, var(--color-green))); }
+.ids-st.is-logged { color: var(--ik-state-logged, var(--ik-text-3, var(--text-faint))); }
+.ids-row.is-two > .ids-st, .ids-row.is-two > .ids-q, .ids-row.is-two > .ids-gi { margin-top: 3px; }
+.ids-row.is-done .ids-row__t { color: var(--ik-text-2, var(--text-muted)); }
+.ids-q { width: 14px; flex: none; color: var(--ik-text-3, var(--text-faint)); font: 600 15px/20px var(--ik-font-display, var(--font-interface)); text-align: center; }
+.ids-row > .ids-gi { display: inline-flex; flex: none; color: var(--ik-text-2, var(--text-muted)); }
+.ids-row > .ids-gi svg { width: 14px; height: 14px; }
+.ids-tm { flex: none; width: 38px; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); line-height: 20px; font-variant-numeric: tabular-nums; }
+.ids-row--event { box-shadow: inset 2px 0 0 var(--ik-place-input, var(--color-blue)); border-radius: 0 var(--ik-r-xs, 6px) var(--ik-r-xs, 6px) 0; }
+.ids-row.is-past { color: var(--ik-text-2, var(--text-muted)); }
+.ids-row--add, .ids-row--more { color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
+/* kit 1.10.0 (final INKLINERL pass, rule 14): an invitation or a "more" line is another kind of row than the rows above
+   it (Journal's "Write an entry" and "On this day, 2024 · …", Focus' "and 12 from earlier days"): 8 px above it, not
+   the 2 px between rows of one list */
+.ids-row + .ids-row:is(.ids-row--add, .ids-row--more) { margin-top: 6px; }
+.ids-act.ids-act { position: relative; flex: none; height: 28px; padding: 0 var(--size-4-2, 8px) 0 10px; gap: var(--size-4-1, 4px); font-size: var(--ik-t-meta, 12px); }
+.ids-act::before { content: ""; position: absolute; inset: -8px -2px; }
+.ids-act__cv { display: inline-flex; color: var(--ik-text-2, var(--text-muted)); }
+.ids-act__cv svg { width: 12px; height: 12px; }
+.ids-row.is-two > .ids-act { margin-top: -4px; }
+.ids-hov { display: none; gap: var(--size-2-1, 2px); flex: none; margin: -3px 0; }
+.ids-row:hover > .ids-hov, .ids-row:focus > .ids-hov { display: inline-flex; }
+.ids-row:hover > .ids-hide-on-hover, .ids-row:focus > .ids-hide-on-hover { display: none; }
+.ids-hov__b.ids-hov__b { width: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ids-hov__b svg { width: 14px; height: 14px; }
+.ids-row.is-twin { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-focus)); }
+.ids-note { margin: var(--size-2-3, 6px) 0; padding: 0 var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.ids-note code { font: 500 11.5px/16px var(--font-monospace); padding: 0 var(--size-4-1, 4px); border-radius: 4px; background: var(--ik-fill, var(--background-modifier-hover)); color: var(--ik-text, var(--text-normal)); }
+.ids-link.ids-link { padding: 0; border: 0; background: none; box-shadow: none; height: auto; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); text-decoration: underline; text-decoration-color: var(--ik-border-2, var(--background-modifier-border-focus)); text-underline-offset: 3px; cursor: pointer; }
+.ids-menu { position: absolute; left: 12px; right: 12px; z-index: 50; display: flex; flex-direction: column; gap: var(--size-2-1, 2px); padding: var(--size-2-3, 6px); border-radius: var(--ik-r-md, 10px); background: var(--ik-float-bg, var(--background-secondary)); box-shadow: var(--ik-float-sm, var(--shadow-s)); animation: ids-in var(--ik-quick, 140ms ease); }
+.ids-menu__label { padding: var(--size-4-1, 4px) var(--size-4-2, 8px) var(--size-4-2, 8px); font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ids-menu__item { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 var(--size-4-2, 8px); border-radius: var(--ik-r-xs, 6px); outline: none; cursor: default; white-space: nowrap; }
+.ids-menu__item:hover, .ids-menu__item:focus { background: var(--ik-fill, var(--background-modifier-hover)); }
+.ids-menu__icon { display: inline-flex; color: var(--ik-text-2, var(--text-muted)); }
+.ids-menu__icon svg { width: 14px; height: 14px; }
+.ids-menu__t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ids-menu__hint { color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+.ids-menu__key { min-width: 12px; text-align: right; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
+.ids-menu__sep { height: 1px; margin: var(--size-4-1, 4px) var(--size-4-2, 8px); background: var(--ik-border, var(--background-modifier-border)); }
+.ids-skel { display: flex; flex-direction: column; gap: var(--size-2-1, 2px); }
+.ids-skel__card { height: 72px; margin-bottom: var(--size-2-3, 6px); }
+.ids-skel__row { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 var(--size-4-2, 8px); }
+.ids-skel__c { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.ids-skel__l { height: 10px; border-radius: var(--ik-r-key, 5px); }
+.ids-toast.ids-toast { position: fixed; right: 16px; bottom: 40px; z-index: 100; }
+.ids-toast__undo.ids-toast__undo { padding: 0; height: auto; border: 0; background: none; box-shadow: none; color: var(--ik-text, var(--text-normal)); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .ids-menu, .ids-cv { animation: none; transition: none; }
+}
+
+/* keyboard focus: a ring in the text colour, never the marker (INKLINERL); gold stays the Highlight's */
+.icor-context [role="treeitem"]:focus-visible, .icor-agenda [role="treeitem"]:focus-visible { outline: 1.5px solid var(--ik-text-2, var(--text-muted)); outline-offset: -1.5px; background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-status { display: block; flex: none; }
+
+/* ─── Context (kit 1.7.0): the right sidebar's tab that follows the tab in front ──────────────────────────────────────
+   section.icor-context in the leaf's content: a 40 px bar level with the main view's crumb row (no divider), the front
+   part's tree, the key hints at the foot only while focus is in it. On the sidebar's own surface, flat (rule 18). */
+.icor-context-host.icor-context-host { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.icor-context { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; font-family: var(--ik-font-body, var(--font-interface)); font-size: var(--ik-t-ui, 13.5px); line-height: 20px; color: var(--ik-text, var(--text-normal)); }
+.icor-context button { font: inherit; }
+.icor-context__bar { flex: none; display: flex; align-items: center; gap: var(--size-4-2, 8px); height: 40px; padding: 0 var(--size-4-2, 8px) 0 var(--size-4-3, 12px); }
+.icor-context__segs { display: flex; align-items: center; gap: var(--size-2-1, 2px); flex: 1; min-width: 0; overflow: hidden; }
+/* kit 1.8.0: the segments are the kit's one segmented control (.ik-seg--sm); long names end in an ellipsis */
+.icor-context__segs > .ik-seg { min-width: 0; }
+.icor-context__segs > .ik-seg > .icor-context__seg { flex: 0 1 auto; min-width: 0; }
+.icor-context__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); font-weight: 500; }
+.icor-context__pin.icor-context__pin { flex: none; width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--ik-text-3, var(--text-faint)); }
+.icor-context__pin svg { width: 14px; height: 14px; }
+.icor-context__pin.is-active { color: var(--ik-text, var(--text-normal)); }
+.icor-context__pin.is-active svg { fill: currentColor; }
+.icor-context__pin[hidden] { display: none; }
+.icor-context__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--size-4-1, 4px) var(--size-4-3, 12px) var(--size-4-4, 16px); scroll-padding: 8px 0; }
+.icor-context__part { display: flex; flex-direction: column; }
+.icor-context__tree { display: flex; flex-direction: column; gap: var(--size-4-2, 8px); animation: ids-in var(--ik-quick, 140ms ease); }
+.icor-context__skel { padding-top: var(--size-4-1, 4px); }
+.icor-context__failed { display: flex; align-items: center; gap: var(--size-2-3, 6px); padding: var(--size-4-2, 8px); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
+.icor-context__foot.icor-context__foot { flex: none; max-height: 36px; padding: 9px var(--size-4-3, 12px); margin: 0; }
+.icor-context__foot[hidden] { display: none; }
+.icor-context__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icor-context__empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--size-4-2, 8px); margin: var(--size-4-6, 24px) var(--size-4-1, 4px) 0; padding: var(--size-4-3, 12px); }
+.icor-context__empty-icon { display: inline-flex; color: var(--ik-text-3, var(--text-faint)); }
+.icor-context__empty-icon svg { width: 22px; height: 22px; }
+.icor-context__empty-t { font-weight: 600; font-size: var(--ik-t-ui, 13.5px); }
+.icor-context__empty-l { color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); line-height: 16px; }
+.icor-context__empty-b.icor-context__empty-b { margin-top: var(--size-4-1, 4px); }
+.icor-context .ids-section { gap: var(--size-4-2, 8px); }
+.icor-context .ids-section + .ids-section { margin-top: var(--size-4-1, 4px); }
+.icor-context-setting { display: flex; align-items: center; gap: var(--size-4-2, 8px); }
+
+/* touch and the phone's drawer: tabs and segments bigger, rows 44 px, two-line rows 56 */
+@media (any-pointer: coarse) {
+  .icor-context .ids-row, .icor-context .ids-group__head, .icor-agenda .ids-row, .icor-agenda .ids-group__head, .ids-menu__item { min-height: var(--ik-touch, 44px); }
+  .icor-context .ids-act, .icor-agenda .ids-act { height: 36px; }
+}
+.icor-context[data-mode="drawer"] .icor-context__bar { height: 52px; }
+.icor-context[data-mode="drawer"] .icor-context__pin { width: var(--ik-touch, 44px); height: var(--ik-touch, 44px); }
+.icor-context[data-mode="drawer"] .ids-row, .icor-context[data-mode="drawer"] .ids-group__head { min-height: var(--ik-touch, 44px); }
+.icor-context[data-mode="drawer"] .ids-group__head { height: var(--ik-touch, 44px); }
+.icor-context[data-mode="drawer"] .ids-row.is-two { min-height: 56px; }
+@media (prefers-reduced-motion: reduce) {
+  .ids-menu, .ids-cv, .icor-context__tree { animation: none; transition: none; }
+}
+
+/* ---- Instant creation (kit 1.9.0, ICOR-77): a fresh note's own bits, the same in every plugin -------------------
+   The temporary title in text-2 (the 14 % selection is the theme's); the hint line at the foot of the text column while
+   nothing is written; the "name exists" line under the title; a closed list as quiet words (the chosen one on
+   --ik-fill-2); an empty quick field as an invitation; the nudge row. No colour, no box; the theme refines. */
+.ik-fresh .inline-title,
+.ik-fresh .view-header-title { color: var(--ik-text-2, var(--text-muted)); }
+.ik-fresh-hints { align-self: stretch; width: 100%; max-width: var(--file-line-width, 700px); margin: var(--size-4-4, 16px) auto 0; }
+.ik-fresh-hints .ik-hints { justify-content: flex-start; margin: 0; padding: 0; width: auto; }
+.ik-fresh-exists { cursor: pointer; margin: calc(-1 * var(--size-4-2, 8px)) 0 var(--size-4-3, 12px); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); line-height: 16px; }
+.ik-quiet-words { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-1, 4px); min-height: 28px; }
+.ik-quiet-words__w { display: inline-flex; align-items: center; gap: var(--size-4-1, 4px); height: 24px; padding: 0 var(--size-4-2, 8px); border: 0; border-radius: var(--ik-r-sm, 6px); background: transparent; box-shadow: none; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-ui, 13.5px); cursor: pointer; }
+.ik-quiet-words__w:hover { color: var(--ik-text, var(--text-normal)); background: var(--ik-fill, var(--background-modifier-hover)); }
+.ik-quiet-words__w.is-on { color: var(--ik-text, var(--text-normal)); background: var(--ik-fill-2, var(--background-modifier-active-hover)); }
+.ik-quiet-words__w:focus-visible, .ik-invite:focus-visible { outline: 1.5px solid var(--ik-text-2, var(--text-muted)); outline-offset: 1px; }
+.ik-quiet-words__w svg { width: 13px; height: 13px; }
+.ik-invite { display: inline-flex; align-items: center; gap: var(--size-4-1, 4px); min-height: 28px; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-ui, 13.5px); cursor: pointer; }
+.ik-invite:hover { color: var(--ik-text, var(--text-normal)); background: transparent; }
+.ik-invite svg { width: 12px; height: 12px; }
+.ik-nudge { display: inline-flex; align-items: center; gap: var(--size-4-2, 8px); min-height: 28px; margin-top: var(--size-4-1, 4px); padding: 0 var(--size-4-2, 8px) 0 0; border: 0; border-radius: var(--ik-r-sm, 6px); background: transparent; box-shadow: none; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); cursor: pointer; }
+.ik-nudge:hover, .ik-nudge:focus-visible { background: var(--ik-fill, var(--background-modifier-hover)); color: var(--ik-text, var(--text-normal)); }
+.ik-nudge__g { display: inline-flex; color: var(--ik-text-3, var(--text-faint)); }
+.ik-nudge__g svg { width: 13px; height: 13px; }
+@media (any-pointer: coarse) {
+  .ik-quiet-words__w, .ik-invite, .ik-nudge { min-height: var(--ik-touch, 44px); }
+}
+
+/* ---------- kit 1.10.0 (final INKLINERL pass, 5 Dec 2026): room and first lines on every settings page ----------
+   rule 14: 8 px between the page's title and its lede and between a group's head and its lede; 4 px between a row's
+   name and its line under it (a settings row, a list row, a connection's name and its status).
+   rule 17: a connection's logo and a list row's icon on the first line of their two-line text, not centred on both. */
+.ik-set-head__main { gap: var(--size-4-2, 8px); }
+.ik-set-group__lede { margin-top: 0; }
+.ik-set .ik-set-row__sub { margin-top: var(--size-4-1, 4px); }
+.ik-set-list__main, .ik-set-connect__who { gap: var(--size-4-1, 4px); }
+.ik-set-connect__head > .ik-set-connect__logo { align-self: flex-start; margin-top: -1px; }
+.ik-set-list__row:has(.ik-set-list__sub) > .ik-set-list__icon { align-self: flex-start; margin-top: 5px; }
+/* kit 1.10.1: the Advanced fold's title and its line, 4 px apart like every name and its line */
+.ik-set-advanced__title + .ik-set-advanced__sub { margin-top: var(--size-4-1, 4px); }
+
+/* ---------- kit 1.12.0: the update guard (feedback, 7 Dec 2026) ----------
+   One calm notice for a breaking update: the title says what changes, a plain list, where the backup is, "What's new",
+   then Not now (ghost, first, focused) and Continue (the view's one marker). A quiet line under the settings header and a
+   small badge in the plugin's views while it waits. No new colour: text, faint, a hairline, the marker on Continue. */
+.ik-guard { width: min(460px, calc(100vw - 32px)); }
+.ik-guard .modal-title { font-weight: 600; padding-right: var(--size-4-8, 32px); }
+.ik-guard__body { display: grid; gap: var(--size-4-3, 12px); font-size: var(--ik-t-ui, 13.5px); line-height: 20px; color: var(--ik-text, var(--text-normal)); }
+.ik-guard__version { margin-top: var(--size-4-1, 4px); font-weight: 600; }
+.ik-guard__list { margin: 0; padding-left: var(--size-4-5, 20px); display: grid; gap: var(--size-4-1, 4px); }
+.ik-guard__meanwhile, .ik-guard__backup, .ik-guard__status { margin: 0; color: var(--ik-text-2, var(--text-muted)); }
+.ik-guard__line { margin: 0; }
+.ik-guard__edited { display: grid; gap: var(--size-4-3, 12px); }
+.ik-guard__edited:empty { display: none; }
+.ik-guard__backup code { font-size: var(--ik-t-meta, 12px); word-break: break-all; }
+.ik-guard__backup.is-bad { color: var(--ik-text, var(--text-normal)); }
+.ik-guard__status:empty { display: none; }
+.ik-guard__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-3, 12px); margin-top: var(--size-4-5, 20px); padding-bottom: var(--size-4-1, 4px); }
+.ik-guard__whatsnew { font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); }
+.ik-guard__actions { display: flex; gap: var(--size-4-3, 12px); margin-left: auto; }
+.ik-set-banner.ik-set-banner--quiet { background: transparent; color: var(--ik-text-2, var(--text-muted)); }
+.ik-set-banner--quiet .ik-set-banner__icon { color: var(--ik-text-3, var(--text-faint)); }
+.ik-guard-badge { display: inline-flex; align-items: center; height: 22px; margin-right: var(--size-4-1, 4px); padding: 0 var(--size-4-2, 8px); border: 0; border-radius: var(--ik-r-chip, 6px); background: transparent; box-shadow: inset 0 0 0 1px var(--ik-border, var(--background-modifier-border)); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); white-space: nowrap; cursor: pointer; }
+.ik-guard-badge:hover, .ik-guard-badge:focus-visible { background: var(--ik-fill, var(--background-modifier-hover)); color: var(--ik-text, var(--text-normal)); }
+@media (any-pointer: coarse) {
+  .ik-guard-badge { min-height: var(--ik-touch, 44px); }
+  .ik-guard__actions .ik-btn { min-height: var(--ik-touch, 44px); }
+}
+/* ICOR kit settings: END */
+
+/* ---------- Connect's settings page (1.4.0), on the kit's ------------------
+   "Start here" holds the account block, which is its own card: no second
+   gap under it. "No account yet? myicor.com" sits under the block's name,
+   only while signed out. */
+.micor-set-start > .ik-set-connect { margin-bottom: 0; }
+.micor-set-noaccount { padding: 0 var(--size-4-4, 16px) var(--size-4-3, 12px) 48px; font-size: var(--ik-t-meta, 12px); line-height: 16px; color: var(--ik-text-2, var(--text-muted)); }
+.micor-set-noaccount[hidden] { display: none; }
+.micor-set-byhand { margin-top: var(--size-4-1, 4px); }
