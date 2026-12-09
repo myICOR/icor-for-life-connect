@@ -248,8 +248,8 @@ class MyicorConnectSettingTab extends PluginSettingTab {
     const show = (state) => { none.hidden = state !== 'off'; };
     show(view.state);
     const set = (v) => { block.setState(v); show(v.state); };
-    /* The name and the membership, once per session, when myICOR has not said them yet. */
-    if (view.state === 'on' && !this.plugin.data.account) {
+    /* The name and the membership, read once per session (2.0.2: also when an account is kept, so the plan stays current). */
+    if (view.state === 'on' && (!this.plugin.data.account || !this.plugin.accountTried)) {
       void this.plugin.loadAccount().then((a) => { if (a) set(this.accountView()); });
     }
     return { block, set, redraw: () => set(this.accountView()) };

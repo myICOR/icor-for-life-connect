@@ -7803,7 +7803,7 @@ var MyicorConnectSettingTab = class extends import_obsidian2.PluginSettingTab {
       block.setState(v);
       show(v.state);
     };
-    if (view.state === "on" && !this.plugin.data.account) {
+    if (view.state === "on" && (!this.plugin.data.account || !this.plugin.accountTried)) {
       void this.plugin.loadAccount().then((a) => {
         if (a) set(this.accountView());
       });
@@ -9634,16 +9634,17 @@ var MyicorConnectPlugin = class extends import_obsidian6.Plugin {
      "Connected to myICOR". */
   async loadAccount() {
     if (!this.isConnected()) return null;
-    if (this.data.account) return this.data.account;
-    if (this.accountTried) return null;
+    if (this.accountTried) return this.data.account || null;
     this.accountTried = true;
+    const kept = this.data.account || null;
     const optional = (p) => p.then((v) => v, () => null);
     const [profile, journey] = await Promise.all([
       optional(this.mcpCall("get_user_profile")),
       this.lastHome && this.lastHome.journey ? Promise.resolve(this.lastHome.journey) : optional(this.mcpCall("get_my_journey"))
     ]);
-    const a = accountFrom(profile, journey);
-    if (!a) return null;
+    const fresh = accountFrom(profile, journey);
+    if (!fresh) return kept;
+    const a = kept ? { name: fresh.name || kept.name, email: fresh.email || kept.email, membership: fresh.membership || kept.membership } : fresh;
     this.data.account = a;
     try {
       await this.saveSettings();

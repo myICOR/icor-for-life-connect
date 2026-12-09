@@ -477,16 +477,20 @@ class MyicorConnectPlugin extends Plugin {
      "Connected to myICOR". */
   async loadAccount() {
     if (!this.isConnected()) return null;
-    if (this.data.account) return this.data.account;
-    if (this.accountTried) return null;
+    /* 2.0.2: read once per session even when an account is kept. The sign-in token gives a name and an email but no
+       plan, and a member who upgrades keeps the old plan; get_user_profile (myICOR, 9 Dec 2026) says the plan. */
+    if (this.accountTried) return this.data.account || null;
     this.accountTried = true;
+    const kept = this.data.account || null;
     const optional = (p) => p.then((v) => v, () => null);
     const [profile, journey] = await Promise.all([
       optional(this.mcpCall('get_user_profile')),
       this.lastHome && this.lastHome.journey ? Promise.resolve(this.lastHome.journey) : optional(this.mcpCall('get_my_journey')),
     ]);
-    const a = accountFrom(profile, journey);
-    if (!a) return null;
+    const fresh = accountFrom(profile, journey);
+    if (!fresh) return kept;
+    // What myICOR says now wins; what it does not say this time stays as it was.
+    const a = kept ? { name: fresh.name || kept.name, email: fresh.email || kept.email, membership: fresh.membership || kept.membership } : fresh;
     this.data.account = a;
     try { await this.saveSettings(); } catch (e) { /* kept for this session only */ }
     return a;
