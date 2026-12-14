@@ -12,7 +12,7 @@ import {
 import { openInSystemBrowser, makePkce, callbackHtml } from './sign-in.js';
 import {
   SECRET_FIELDS, SECRET_FIELD_NAMES, SECRETS_BACKENDS, DEFAULT_ENV_FILE_PATH, LEGACY_ENV_FILE_PATH, BACKEND_LABELS,
-  defaultSecretsBackend, effectiveSecretsBackend, normalizeEnvFilePath, adoptEnvFilePath, splitPlaintextTokens,
+  secretStorageUsable, defaultSecretsBackend, effectiveSecretsBackend, normalizeEnvFilePath, adoptEnvFilePath, splitPlaintextTokens,
   persistableData, KeychainBackend, EnvFileBackend,
 } from './secrets.js';
 import { accountFrom, MyicorConnectSettingTab } from './settings-tab.js';
@@ -438,6 +438,10 @@ class MyicorConnectPlugin extends Plugin {
     const fromWhere = this.secretsBackend();
     const fromEnv = this.envFilePath();
     if (toWhere === fromWhere && toEnv === fromEnv) return false;
+    if ((fromWhere === 'secret-storage' || toWhere === 'secret-storage') && !secretStorageUsable(this.app.secretStorage)) {
+      new Notice('Connect cannot reach the chosen keychain here. No keys moved. Check your key settings.');
+      return false;
+    }
     const src = toWhere !== fromWhere ? this.secretsBackendFor(fromWhere) : null;
     let moving = null;
     if (src) {
