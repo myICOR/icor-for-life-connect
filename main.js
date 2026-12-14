@@ -7364,8 +7364,7 @@ function defaultSecretsBackend(app) {
   return secretStorageUsable(app && app.secretStorage) ? "secret-storage" : "env-file";
 }
 function effectiveSecretsBackend(choice, app) {
-  if (choice === "secret-storage" && secretStorageUsable(app && app.secretStorage)) return "secret-storage";
-  return "env-file";
+  return SECRETS_BACKENDS.includes(choice) ? choice : defaultSecretsBackend(app);
 }
 function normalizeEnvFilePath(v) {
   const raw = String(v == null ? "" : v).trim().replace(/\\/g, "/");
@@ -9591,6 +9590,10 @@ var MyicorConnectPlugin = class extends import_obsidian6.Plugin {
     const fromWhere = this.secretsBackend();
     const fromEnv = this.envFilePath();
     if (toWhere === fromWhere && toEnv === fromEnv) return false;
+    if ((fromWhere === "secret-storage" || toWhere === "secret-storage") && !secretStorageUsable(this.app.secretStorage)) {
+      new import_obsidian6.Notice("Connect cannot reach the chosen keychain here. No keys moved. Check your key settings.");
+      return false;
+    }
     const src = toWhere !== fromWhere ? this.secretsBackendFor(fromWhere) : null;
     let moving = null;
     if (src) {

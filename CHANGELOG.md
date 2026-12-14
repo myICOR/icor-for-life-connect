@@ -2,6 +2,10 @@
 
 All notable changes to ICOR Connect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] - 2026-12-14
+
+- Connect respects your choice of key storage across devices. If the selected keychain is unavailable, moving keys stops and explains what to check.
+
 ## [2.0.2] - 2026-12-09
 
 - **Your plan shows in "Connected as …" and stays current.** ICOR Connect asks myICOR for your profile once each session, also when it already knows your name, so your plan (Free, Monthly, Inner Circle) appears after you sign in and changes when you upgrade.

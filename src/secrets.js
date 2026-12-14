@@ -84,12 +84,10 @@ function defaultSecretsBackend(app) {
   return secretStorageUsable(app && app.secretStorage) ? 'secret-storage' : 'env-file';
 }
 
-/* The backend that is in use: the choice when it is valid and usable here.
-   'secret-storage' on an Obsidian without the API resolves to 'env-file',
-   the only choice there. */
+/* Honour an explicit choice on every device. The keychain adapter reports
+   an unavailable store before any write. Only a fresh setup takes the default. */
 function effectiveSecretsBackend(choice, app) {
-  if (choice === 'secret-storage' && secretStorageUsable(app && app.secretStorage)) return 'secret-storage';
-  return 'env-file';
+  return SECRETS_BACKENDS.includes(choice) ? choice : defaultSecretsBackend(app);
 }
 
 /* The env file path as the member typed it, checked and tidied: slashes
